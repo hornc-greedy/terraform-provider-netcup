@@ -1,6 +1,6 @@
 module github.com/hornc-greedy/terraform-provider-netcup
 
-go 1.26
+go 1.27
 
 require (
 	github.com/getkin/kin-openapi v0.153.0
