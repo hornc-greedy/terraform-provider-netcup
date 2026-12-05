@@ -68,7 +68,7 @@ func (p *netcupProvider) Metadata(_ context.Context, _ fwprov.MetadataRequest, r
 func (p *netcupProvider) Schema(_ context.Context, _ fwprov.SchemaRequest, resp *fwprov.SchemaResponse) {
 	resp.Schema = provschema.Schema{
 		MarkdownDescription: "Manage netcup DNS via the CCP (DomainWebservice) API or the netcup API for " +
-			"domains on CloudDNS, and reverse DNS, servers, users, VLANs and uploads via the SCP REST API. The APIs use " +
+			"domains on CloudDNS, and reverse DNS, servers, firewalls, users, VLANs and uploads via the SCP REST API. The APIs use " +
 			"independent credentials; configure whichever you need.",
 		Attributes: map[string]provschema.Attribute{
 			"customer_number": provschema.StringAttribute{
