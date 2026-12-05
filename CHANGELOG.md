@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.2 (December 5, 2026)
+
+NOTES:
+
+* provider: Built with Go 1.27.
+* provider: Updated `google.golang.org/grpc` to v1.85.0, `golang.org/x/net` to v0.63.0 and `golang.org/x/text` to v0.44.0, which fix known vulnerabilities in the versions of 1.2.1.
+
 ## 1.2.1 (November 27, 2026)
 
 BUG FIXES:
