@@ -18,6 +18,16 @@ func computedAttribute(description string) schema.StringAttribute {
 	return schema.StringAttribute{Computed: true, MarkdownDescription: description}
 }
 
+// onRollbackAttribute is the on_rollback attribute of netcup_task and
+// netcup_tasks.
+func onRollbackAttribute() schema.BoolAttribute {
+	return schema.BoolAttribute{
+		Computed:            true,
+		MarkdownDescription: "Deprecated, use `state`, which is `ROLLBACK` for a rolled back task. Null if netcup does not send `onRollback`.",
+		DeprecationMessage:  "netcup removed onRollback from the SCP REST API specification. Use state.",
+	}
+}
+
 // serverFirewallDataSource reads the firewall of an interface.
 type serverFirewallDataSource struct{ scpDataSource }
 
@@ -389,7 +399,7 @@ func (d *taskDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, r
 			},
 			"result":      computedAttribute("Result of the task as JSON."),
 			"message":     computedAttribute("Message of the task."),
-			"on_rollback": schema.BoolAttribute{Computed: true, MarkdownDescription: "Whether the task is rolling back."},
+			"on_rollback": onRollbackAttribute(),
 			"steps": schema.ListNestedAttribute{
 				Computed:            true,
 				MarkdownDescription: "Steps of the task.",

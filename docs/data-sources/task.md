@@ -31,7 +31,7 @@ data "netcup_task" "example" {
 - `finished_at` (String) End of the task.
 - `message` (String) Message of the task.
 - `name` (String) Name of the task.
-- `on_rollback` (Boolean) Whether the task is rolling back.
+- `on_rollback` (Boolean, Deprecated) Deprecated, use `state`, which is `ROLLBACK` for a rolled back task. Null if netcup does not send `onRollback`.
 - `response_error` (Attributes) Error of a failed task. (see [below for nested schema](#nestedatt--response_error))
 - `result` (String) Result of the task as JSON.
 - `started_at` (String) Start of the task.

@@ -42,7 +42,7 @@ Read-Only:
 - `finished_at` (String) End time.
 - `message` (String) Message of the task.
 - `name` (String) Name of the task.
-- `on_rollback` (Boolean) The `onRollback` value of the SCP REST API.
+- `on_rollback` (Boolean, Deprecated) Deprecated, use `state`, which is `ROLLBACK` for a rolled back task. Null if netcup does not send `onRollback`.
 - `started_at` (String) Start time.
 - `state` (String) State of the task.
 - `task_progress` (Attributes) Progress of the task. (see [below for nested schema](#nestedatt--tasks--task_progress))

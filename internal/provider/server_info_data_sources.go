@@ -764,7 +764,7 @@ func (d *tasksDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 					"started_at":     schema.StringAttribute{Computed: true, MarkdownDescription: "Start time."},
 					"finished_at":    schema.StringAttribute{Computed: true, MarkdownDescription: "End time."},
 					"message":        schema.StringAttribute{Computed: true, MarkdownDescription: "Message of the task."},
-					"on_rollback":    schema.BoolAttribute{Computed: true, MarkdownDescription: "The `onRollback` value of the SCP REST API."},
+					"on_rollback":    onRollbackAttribute(),
 					"task_progress": schema.SingleNestedAttribute{
 						Computed:            true,
 						MarkdownDescription: "Progress of the task.",
