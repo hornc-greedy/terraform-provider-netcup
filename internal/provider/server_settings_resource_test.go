@@ -64,6 +64,7 @@ func TestServerSettingsPatchOrder(t *testing.T) {
 		Nickname:   types.StringValue("new"),
 		Autostart:  types.BoolValue(true),
 		UEFI:       types.BoolValue(true),
+		Vsock:      types.BoolValue(true),
 		PowerState: types.StringValue("OFF"),
 	}
 	var diags diag.Diagnostics
@@ -72,6 +73,7 @@ func TestServerSettingsPatchOrder(t *testing.T) {
 		{"state": "OFF"},
 		{"nickname": "new"},
 		{"uefi": true},
+		{"vsock": true},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("patches = %v, want %v", got, want)

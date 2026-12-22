@@ -50,6 +50,7 @@ resource "netcup_server_settings" "web" {
 - `state_option` (String) How netcup changes `power_state`, `POWERCYCLE` or `RESET` for `ON`, `POWEROFF` for `OFF`. It is only used when `power_state` differs from the live state and does not restart a running server, the action `netcup_server_state` does.
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))
 - `uefi` (Boolean) Whether the server boots with UEFI.
+- `vsock` (Boolean) Whether the vsock device, which netcup requires for apps, is attached. netcup changes it only while the server is off, so apply it with `power_state` set to `OFF`.
 
 ### Read-Only
 

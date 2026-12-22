@@ -103,6 +103,7 @@ Read-Only:
 - `template` (String) Name of the template.
 - `uefi` (Boolean) Whether the server boots with UEFI.
 - `uptime_in_seconds` (Number) Uptime in seconds.
+- `vsock` (Boolean) Whether the vsock device is attached.
 
 <a id="nestedatt--server_live_info--disks"></a>
 ### Nested Schema for `server_live_info.disks`

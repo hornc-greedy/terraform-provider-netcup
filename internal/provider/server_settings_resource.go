@@ -57,6 +57,7 @@ type serverSettingsModel struct {
 	CPUCoresPerSocket     types.Int64    `tfsdk:"cpu_cores_per_socket"`
 	KeyboardLayout        types.String   `tfsdk:"keyboard_layout"`
 	BackupTime            types.String   `tfsdk:"backup_time"`
+	Vsock                 types.Bool     `tfsdk:"vsock"`
 	PowerState            types.String   `tfsdk:"power_state"`
 	StateOption           types.String   `tfsdk:"state_option"`
 	RootPasswordWO        types.String   `tfsdk:"root_password_wo"`
@@ -153,6 +154,12 @@ func (r *serverSettingsResource) Schema(ctx context.Context, _ resource.SchemaRe
 				MarkdownDescription: "Daily backup start as local time with UTC offset, e.g. `01:30:00+02:00`. Negative offsets are not supported.",
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
+			"vsock": schema.BoolAttribute{
+				Optional:            true,
+				Computed:            true,
+				MarkdownDescription: "Whether the vsock device, which netcup requires for apps, is attached. netcup changes it only while the server is off, so apply it with `power_state` set to `OFF`.",
+				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
+			},
 			"power_state": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
@@ -239,6 +246,7 @@ func (m *serverSettingsModel) apply(ctx context.Context, s *scp.Server, da *diag
 	m.CPUCoresPerSocket = types.Int64Value(int64(live.CoresPerSocket))
 	m.KeyboardLayout = types.StringValue(live.KeyboardLayout)
 	m.BackupTime = types.StringValue(live.BackupTime)
+	m.Vsock = types.BoolPointerValue(live.Vsock)
 	m.PowerState = types.StringValue(powerState(live.State))
 }
 
@@ -294,6 +302,9 @@ func (m serverSettingsModel) patches(ctx context.Context, cur *scp.Server, da *d
 	}
 	if configured(m.BackupTime) && m.BackupTime.ValueString() != live.BackupTime {
 		add("backupTime", m.BackupTime.ValueString())
+	}
+	if configured(m.Vsock) && !m.Vsock.Equal(types.BoolPointerValue(live.Vsock)) {
+		add("vsock", m.Vsock.ValueBool())
 	}
 	if configured(m.PowerState) && m.PowerState.ValueString() != "OFF" && m.PowerState.ValueString() != curPower {
 		add("state", m.PowerState.ValueString())

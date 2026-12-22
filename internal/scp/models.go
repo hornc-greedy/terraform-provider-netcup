@@ -92,6 +92,7 @@ type ServerLiveInfo struct {
 	NestedGuest                 *bool            `json:"nestedGuest"`
 	MachineType                 string           `json:"machineType"`
 	CloudinitAttached           *bool            `json:"cloudinitAttached"`
+	Vsock                       *bool            `json:"vsock"`
 }
 
 // LiveInterface is the subset of an entry of serverLiveInfo.interfaces the

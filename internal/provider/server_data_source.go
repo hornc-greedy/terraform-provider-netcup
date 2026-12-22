@@ -105,6 +105,7 @@ type serverLiveModel struct {
 	KeyboardLayout              types.String     `tfsdk:"keyboard_layout"`
 	CloudinitAttached           types.Bool       `tfsdk:"cloudinit_attached"`
 	BackupTime                  types.String     `tfsdk:"backup_time"`
+	Vsock                       types.Bool       `tfsdk:"vsock"`
 }
 
 // serverLive converts the live info, which netcup may not report.
@@ -139,6 +140,7 @@ func serverLive(l *scp.ServerLiveInfo) *serverLiveModel {
 		KeyboardLayout:              optString(l.KeyboardLayout),
 		CloudinitAttached:           types.BoolPointerValue(l.CloudinitAttached),
 		BackupTime:                  optString(l.BackupTime),
+		Vsock:                       types.BoolPointerValue(l.Vsock),
 	}
 }
 
@@ -247,6 +249,7 @@ func (d *serverDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 					"keyboard_layout":               schema.StringAttribute{Computed: true, MarkdownDescription: "Keyboard layout."},
 					"cloudinit_attached":            schema.BoolAttribute{Computed: true, MarkdownDescription: "The `cloudinitAttached` value of netcup."},
 					"backup_time":                   schema.StringAttribute{Computed: true, MarkdownDescription: "Daily backup start, e.g. `01:30:00+02:00`."},
+					"vsock":                         schema.BoolAttribute{Computed: true, MarkdownDescription: "Whether the vsock device is attached."},
 				},
 			},
 		},

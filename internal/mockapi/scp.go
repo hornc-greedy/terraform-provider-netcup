@@ -69,6 +69,7 @@ type liveInfo struct {
 	CoresPerSocket int      `json:"coresPerSocket"`
 	KeyboardLayout string   `json:"keyboardLayout"`
 	BackupTime     string   `json:"backupTime"`
+	Vsock          bool     `json:"vsock"`
 }
 
 type server struct {
@@ -534,6 +535,7 @@ var serverPatchSchemas = map[string]string{
 	"keyboardLayout":  "ServerKeyboardLayoutPatch",
 	"rootPassword":    "ServerSetRootPasswordPatch",
 	"backupTime":      "ServerBackupTimePatch",
+	"vsock":           "ServerVsockPatch",
 }
 
 // patchServer enforces what the specification states in prose, one attribute per
@@ -557,6 +559,9 @@ func (s *Server) patchServer(c *call) (int, any) {
 		if !slices.Contains(valid[state], option) {
 			s.t.Errorf("stateOption %s does not fit state %s", option, state)
 		}
+	}
+	if _, ok := patch["vsock"]; ok && v.live.State != "SHUTOFF" {
+		return http.StatusServiceUnavailable, responseError{Code: "error.mock", Message: "server is not in state SHUTOFF"}
 	}
 	for key, raw := range patch {
 		if err := s.checkServerPatch(key, c.body); err != nil {
@@ -609,6 +614,8 @@ func applyServerPatch(v *server, key string, raw json.RawMessage) error {
 		return json.Unmarshal(raw, &v.live.KeyboardLayout)
 	case "backupTime":
 		return json.Unmarshal(raw, &v.live.BackupTime)
+	case "vsock":
+		return json.Unmarshal(raw, &v.live.Vsock)
 	case "rootPassword":
 		return nil
 	case "cpuTopology":

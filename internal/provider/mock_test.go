@@ -1459,6 +1459,26 @@ resource "netcup_server_settings" "test" {
 	})
 }
 
+func TestMockServerSettingsVsock(t *testing.T) {
+	m := mockapi.New(t)
+	const name = "netcup_server_settings.test"
+	config := func(state string, vsock bool) string {
+		return testMockConfig(m, fmt.Sprintf(`
+resource "netcup_server_settings" "test" {
+  server_id   = %d
+  power_state = %q
+  vsock       = %t
+}
+`, mockapi.DefaultServerID, state, vsock))
+	}
+	resource.Test(t, testMockCase(
+		resource.TestStep{Config: config("ON", true), ExpectError: regexp.MustCompile("not in state SHUTOFF")},
+		resource.TestStep{Config: config("OFF", true), Check: resource.TestCheckResourceAttr(name, "vsock", "true")},
+		resource.TestStep{Config: config("ON", true), Check: resource.TestCheckResourceAttr(name, "power_state", "ON")},
+		resource.TestStep{Config: config("OFF", false), Check: resource.TestCheckResourceAttr(name, "vsock", "false")},
+	))
+}
+
 func TestMockNamesAndDescriptionsAreCheckedDuringPlan(t *testing.T) {
 	const tooLong, blank = `at\s+most\s+255`, `must\s+not\s+be\s+blank`
 	long := strings.Repeat("a", 256)
@@ -2541,6 +2561,7 @@ data "netcup_server" "test" {
 			check("server_live_info.nested_guest", "true"),
 			check("server_live_info.machine_type", "q35"),
 			check("server_live_info.cloudinit_attached", "true"),
+			check("server_live_info.vsock", "false"),
 		),
 	}))
 }

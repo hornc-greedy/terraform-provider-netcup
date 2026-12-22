@@ -214,6 +214,41 @@ resource "netcup_server_disk_driver" "test" {
 	})
 }
 
+// The test shuts NETCUP_TEST_SERVER_ID down, attaches the vsock device, detaches
+// it and starts the server again.
+func TestAccServerSettingsVsock(t *testing.T) {
+	id := testAccLiveServerID(t)
+	testAccKeepServerRunning(t, id)
+	const name = "netcup_server_settings.test"
+	config := func(powerState, stateOption string, vsock bool) string {
+		return fmt.Sprintf(`
+resource "netcup_server_settings" "test" {
+  server_id    = %s
+  power_state  = %q
+  state_option = %s
+  vsock        = %t
+}
+`, id, powerState, stateOption, vsock)
+	}
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: config("OFF", `"POWEROFF"`, true),
+				Check:  resource.TestCheckResourceAttr(name, "vsock", "true"),
+			},
+			{
+				Config: config("OFF", `"POWEROFF"`, false),
+				Check:  resource.TestCheckResourceAttr(name, "vsock", "false"),
+			},
+			{
+				Config: config("ON", "null", false),
+				Check:  resource.TestCheckResourceAttr(name, "power_state", "ON"),
+			},
+		},
+	})
+}
+
 // The test shuts NETCUP_TEST_SERVER_ID down, sets a random root password, sets
 // another one and starts the server again. Nobody learns the passwords.
 func TestAccServerSettingsRootPassword(t *testing.T) {
