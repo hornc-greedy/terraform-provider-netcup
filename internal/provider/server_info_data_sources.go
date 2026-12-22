@@ -750,8 +750,8 @@ func (d *tasksDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 			"server_id": schema.Int64Attribute{Optional: true, MarkdownDescription: "Only tasks of this server."},
 			"state": schema.StringAttribute{
 				Optional:            true,
-				MarkdownDescription: "Only tasks in this state, `PENDING`, `RUNNING`, `FINISHED`, `ERROR`, `WAITING_FOR_CANCEL` or `CANCELED`.",
-				Validators:          []validator.String{stringvalidator.OneOf("PENDING", "RUNNING", "FINISHED", "ERROR", "WAITING_FOR_CANCEL", "CANCELED")},
+				MarkdownDescription: "Only tasks in this state, `PENDING`, `RUNNING`, `FINISHED`, `ERROR`, `WAITING_FOR_CANCEL`, `CANCELED` or `ROLLBACK`.",
+				Validators:          []validator.String{stringvalidator.OneOf("PENDING", "RUNNING", "FINISHED", "ERROR", "WAITING_FOR_CANCEL", "CANCELED", "ROLLBACK")},
 			},
 			"tasks": schema.ListNestedAttribute{
 				Computed:            true,

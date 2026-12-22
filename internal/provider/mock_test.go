@@ -1459,6 +1459,19 @@ resource "netcup_server_settings" "test" {
 	})
 }
 
+func TestMockTasksInStateRollback(t *testing.T) {
+	m := mockapi.New(t)
+	m.StartTask()
+	resource.Test(t, testMockCase(resource.TestStep{
+		Config: testMockConfig(m, `
+data "netcup_tasks" "test" {
+  state = "ROLLBACK"
+}
+`),
+		Check: resource.TestCheckResourceAttr("data.netcup_tasks.test", "tasks.#", "0"),
+	}))
+}
+
 func TestMockServerSettingsStateOption(t *testing.T) {
 	m := mockapi.New(t)
 	config := func(state, option string) string {

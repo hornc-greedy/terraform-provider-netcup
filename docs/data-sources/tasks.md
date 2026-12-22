@@ -27,7 +27,7 @@ data "netcup_tasks" "running" {
 - `offset` (Number) Number of entries to skip.
 - `q` (String) Search term.
 - `server_id` (Number) Only tasks of this server.
-- `state` (String) Only tasks in this state, `PENDING`, `RUNNING`, `FINISHED`, `ERROR`, `WAITING_FOR_CANCEL` or `CANCELED`.
+- `state` (String) Only tasks in this state, `PENDING`, `RUNNING`, `FINISHED`, `ERROR`, `WAITING_FOR_CANCEL`, `CANCELED` or `ROLLBACK`.
 
 ### Read-Only
 
