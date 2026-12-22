@@ -53,7 +53,6 @@ type taskInfo struct {
 	FinishedAt    string           `json:"finishedAt,omitempty"`
 	ExecutingUser map[string]any   `json:"executingUser,omitempty"`
 	TaskProgress  map[string]any   `json:"taskProgress,omitempty"`
-	OnRollback    bool             `json:"onRollback,omitempty"`
 	Steps         []map[string]any `json:"steps,omitempty"`
 	Result        map[string]any   `json:"result,omitempty"`
 	Message       *string          `json:"message,omitempty"`
@@ -1280,7 +1279,6 @@ func (s *Server) listTasks(c *call) (int, any) {
 		ExecutingUser map[string]any `json:"executingUser"`
 		StartedAt     string         `json:"startedAt"`
 		FinishedAt    string         `json:"finishedAt"`
-		OnRollback    bool           `json:"onRollback"`
 		TaskProgress  map[string]any `json:"taskProgress"`
 	}
 	all := []task{}
@@ -1725,7 +1723,6 @@ func (s *Server) StartTask() string {
 	t.StartedAt, t.FinishedAt, t.Message = snapshotCreated, snapshotCreated, &message
 	t.ExecutingUser = map[string]any{"id": UserID, "username": "mock"}
 	t.TaskProgress = map[string]any{"expectedFinishedAt": snapshotCreated, "progressInPercent": 50}
-	t.OnRollback = true
 	t.Steps = []map[string]any{{"uuid": "step-1", "name": "first", "state": "FINISHED", "startedAt": snapshotCreated, "finishedAt": snapshotCreated}}
 	t.Result = map[string]any{"ok": true}
 	return t.UUID
