@@ -71,12 +71,17 @@ func (r *firewallPolicyResource) Schema(ctx context.Context, _ resource.SchemaRe
 			"name": schema.StringAttribute{
 				Required:            true,
 				MarkdownDescription: "Policy name.",
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthAtMost(255),
+					stringvalidator.RegexMatches(nonBlankPattern, "must not be blank"),
+				},
 			},
 			"description": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString(""),
 				MarkdownDescription: "Policy description.",
+				Validators:          []validator.String{stringvalidator.UTF8LengthAtMost(255)},
 			},
 			"timeouts": timeouts.Attributes(ctx, timeouts.Opts{
 				Update: true,
@@ -129,6 +134,7 @@ func (r *firewallPolicyResource) Schema(ctx context.Context, _ resource.SchemaRe
 						"description": schema.StringAttribute{
 							Optional:            true,
 							MarkdownDescription: "Free-text rule description.",
+							Validators:          []validator.String{stringvalidator.UTF8LengthAtMost(255)},
 						},
 					},
 				},

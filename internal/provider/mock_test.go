@@ -1459,6 +1459,62 @@ resource "netcup_server_settings" "test" {
 	})
 }
 
+func TestMockNamesAndDescriptionsAreCheckedDuringPlan(t *testing.T) {
+	const tooLong, blank = `at\s+most\s+255`, `must\s+not\s+be\s+blank`
+	long := strings.Repeat("a", 256)
+	snapshot := func(name, description string) string {
+		return fmt.Sprintf(`
+resource "netcup_server_snapshot" "test" {
+  server_id   = %d
+  disk_name   = "vda"
+  name        = %q
+  description = %q
+}
+`, mockapi.DefaultServerID, name, description)
+	}
+	policy := func(name, description, ruleDescription string) string {
+		return fmt.Sprintf(`
+resource "netcup_firewall_policy" "test" {
+  name        = %q
+  description = %q
+
+  rule {
+    action      = "ACCEPT"
+    protocol    = "TCP"
+    direction   = "INGRESS"
+    description = %q
+  }
+}
+`, name, description, ruleDescription)
+	}
+	key := func(name string) string {
+		return fmt.Sprintf(`
+resource "netcup_ssh_key" "test" {
+  name = %q
+  key  = "ssh-ed25519 AAAA"
+}
+`, name)
+	}
+	for name, tc := range map[string]struct{ config, want string }{
+		"long snapshot name":        {snapshot(long, "d"), tooLong},
+		"long snapshot description": {snapshot("s", long), tooLong},
+		"long policy name":          {policy(long, "d", "r"), tooLong},
+		"blank policy name":         {policy(" ", "d", "r"), blank},
+		"long policy description":   {policy("p", long, "r"), tooLong},
+		"long rule description":     {policy("p", "d", long), tooLong},
+		"long key name":             {key(long), tooLong},
+		"blank key name":            {key(" "), blank},
+	} {
+		t.Run(name, func(t *testing.T) {
+			resource.Test(t, testMockCase(resource.TestStep{
+				Config:      testMockConfig(mockapi.New(t), tc.config),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(tc.want),
+			}))
+		})
+	}
+}
+
 func TestMockTasksInStateRollback(t *testing.T) {
 	m := mockapi.New(t)
 	m.StartTask()
