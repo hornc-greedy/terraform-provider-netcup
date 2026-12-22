@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.3.0 (December 23, 2026)
+
+NOTES:
+
+* data-source/netcup_task, data-source/netcup_tasks: `on_rollback` is deprecated, use `state`. netcup removed `onRollback` from the SCP API specification, so `on_rollback` is null if netcup does not send it.
+
+ENHANCEMENTS:
+
+* data-source/netcup_server: Added `vsock` to `server_live_info`.
+* resource/netcup_server_settings: Added `vsock`, which attaches the vsock device netcup requires for apps. The server must be off.
+
+BUG FIXES:
+
+* data-source/netcup_tasks: `state` rejected `ROLLBACK`, which the SCP API accepts.
+* resource/netcup_firewall_policy, resource/netcup_server_snapshot, resource/netcup_ssh_key: A name or description above 255 characters reached the SCP API, which rejects it, and so did a blank name of a firewall policy or SSH key. The provider now rejects them during plan.
+
 ## 1.2.2 (December 5, 2026)
 
 NOTES:
