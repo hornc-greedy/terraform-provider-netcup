@@ -2,7 +2,7 @@ terraform {
   required_providers {
     netcup = {
       source  = "hornc-greedy/netcup"
-      version = "~> 1.2"
+      version = "~> 1.3"
     }
   }
 }

@@ -41,7 +41,7 @@ domains on CloudDNS and servers:
 
 - [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.0
   - ephemeral resources need 1.10, write-only attributes 1.11, actions 1.14
-- [Go](https://go.dev/doc/install) >= 1.26 (to build the provider)
+- [Go](https://go.dev/doc/install) >= 1.27 (to build the provider)
 
 ## Using the Provider
 
@@ -50,7 +50,7 @@ terraform {
   required_providers {
     netcup = {
       source  = "hornc-greedy/netcup"
-      version = "~> 1.2"
+      version = "~> 1.3"
     }
   }
 }
