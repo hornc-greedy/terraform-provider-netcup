@@ -7,9 +7,14 @@
 
 A [Terraform](https://www.terraform.io) provider for [netcup](https://www.netcup.com/),
 built on the [Terraform Plugin Framework](https://developer.hashicorp.com/terraform/plugin/framework).
+It manages DNS records and zones, VPS and root servers, reverse DNS (rDNS),
+firewalls, snapshots, VLANs and failover IPs.
 
-It covers all three netcup APIs, so one provider manages domains on CCP DNS,
-domains on CloudDNS and servers:
+DNS works for domains on the classic CCP DNS and for domains on CloudDNS, also
+side by side in one configuration. The provider is also listed in the
+[OpenTofu Registry](https://search.opentofu.org/provider/hornc-greedy/netcup/latest).
+
+It covers all three netcup APIs:
 
 - **CCP API** (DomainWebservice, JSON) for CCP DNS: records and zones
 - **netcup API** (bearer API key) for CloudDNS: records, revisions and ACME
@@ -36,6 +41,15 @@ domains on CloudDNS and servers:
   passed live tests on a netcup VPS. Where netcup behaves differently than
   documented, the provider follows netcup, for example it shuts a server down
   to activate the rescue system.
+
+## Guides
+
+- [SCP authentication](docs/guides/scp-authentication.md): get, keep and revoke
+  the refresh token for the SCP REST API
+- [Moving a domain to CloudDNS](docs/guides/migrate-to-clouddns.md): move from
+  the classic CCP DNS without recreating the records
+- [API coverage](docs/guides/api-coverage.md): every API operation with its
+  Terraform object
 
 ## Requirements
 
@@ -68,11 +82,25 @@ provider "netcup" {
   clouddns_api_key = var.netcup_clouddns_api_key
 }
 
+# A domain on CCP DNS.
 resource "netcup_dns_record" "www" {
   domain      = "example.com"
   hostname    = "www"
   type        = "A"
   destination = "203.0.113.10"
+}
+
+# A domain on CloudDNS.
+data "netcup_clouddns_domain" "example" {
+  fqdn = "example.net"
+}
+
+resource "netcup_clouddns_record" "www" {
+  domain_id = data.netcup_clouddns_domain.example.id
+  name      = "www"
+  type      = "A"
+  rdata     = "203.0.113.10"
+  ttl       = 300
 }
 
 resource "netcup_reverse_dns" "mail" {
