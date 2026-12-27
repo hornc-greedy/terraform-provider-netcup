@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (December 27, 2026)
+
+BUG FIXES:
+
+* data-source/netcup_maintenance: The data source failed every plan if the SCP API answers 404 for `GET /api/v1/maintenance`, which netcup removes by December 31, 2026. `start_at` and `finish_at` are now empty in that case, and the provider warns.
+
 ## 1.3.0 (December 23, 2026)
 
 NOTES:
