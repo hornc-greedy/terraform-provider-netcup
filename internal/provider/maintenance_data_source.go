@@ -18,6 +18,7 @@ var (
 )
 
 const maintenanceDeprecation = "netcup removes the underlying SCP endpoint GET /api/v1/maintenance by 31.12.2026. " +
+	"Without the endpoint, both attributes are empty and the provider warns. " +
 	"This data source will be removed in the next major version."
 
 type maintenanceDataSource struct {
@@ -60,7 +61,13 @@ func (d *maintenanceDataSource) Configure(_ context.Context, req datasource.Conf
 
 func (d *maintenanceDataSource) Read(ctx context.Context, _ datasource.ReadRequest, resp *datasource.ReadResponse) {
 	m, err := d.client.GetMaintenance(ctx)
-	if err != nil {
+	if scp.IsNotFound(err) {
+		resp.Diagnostics.AddWarning("netcup no longer reports maintenance windows",
+			"The SCP endpoint GET /api/v1/maintenance is gone, so start_at and finish_at are empty even if a maintenance is scheduled. "+
+				"Remove netcup_maintenance from the configuration.")
+		// null would fail every configuration that uses the values in a string template.
+		m = &scp.Maintenance{}
+	} else if err != nil {
 		resp.Diagnostics.AddError("Error reading maintenance", err.Error())
 		return
 	}
