@@ -115,6 +115,7 @@ data "netcup_tasks" "test" {
 `, id),
 			Check: resource.ComposeAggregateTestCheckFunc(
 				set("data.netcup_server.test", "name"),
+				set("data.netcup_server.test", "server_live_info.interfaces.0.mtu"),
 				set("data.netcup_server_interface.test", "driver"),
 				set("data.netcup_server_firewall.test", "consistent"),
 				set("data.netcup_server_disk.test", "capacity_in_mib"),

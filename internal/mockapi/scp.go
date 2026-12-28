@@ -464,9 +464,18 @@ func (s *Server) getServer(c *call) (int, any) {
 		return notFound()
 	}
 	type liveInterface struct {
-		Mac           string `json:"mac"`
-		VlanInterface bool   `json:"vlanInterface"`
-		VlanID        *int   `json:"vlanId,omitempty"`
+		Mac           string   `json:"mac"`
+		Driver        string   `json:"driver"`
+		MTU           int      `json:"mtu"`
+		Speed         int      `json:"speedInMBits"`
+		RxMonthly     int      `json:"rxMonthlyInMiB"`
+		TxMonthly     int      `json:"txMonthlyInMiB"`
+		IPv4          []string `json:"ipv4Addresses"`
+		IPv6LinkLocal []string `json:"ipv6LinkLocalAddresses"`
+		IPv6Prefixes  []string `json:"ipv6NetworkPrefixes"`
+		Throttled     bool     `json:"trafficThrottled"`
+		VlanInterface bool     `json:"vlanInterface"`
+		VlanID        *int     `json:"vlanId,omitempty"`
 	}
 	type live struct {
 		liveInfo
@@ -517,9 +526,17 @@ func (s *Server) getServer(c *call) (int, any) {
 		}
 	}
 	for _, i := range s.scp.interfaces[v.ID] {
-		entry := liveInterface{Mac: i.mac, VlanInterface: i.vlanID != 0}
+		entry := liveInterface{
+			Mac: i.mac, Driver: i.driver, MTU: 1500, Speed: 2500, RxMonthly: 2048, TxMonthly: 1024,
+			IPv4: []string{}, IPv6LinkLocal: []string{}, IPv6Prefixes: []string{}, VlanInterface: i.vlanID != 0,
+		}
 		if i.vlanID != 0 {
 			entry.VlanID = &i.vlanID
+		}
+		if i.mac == defaultMAC {
+			entry.IPv4 = []string{defaultIPv4}
+			entry.IPv6LinkLocal = []string{"fe80::1"}
+			entry.IPv6Prefixes = []string{"2001:db8::/64"}
 		}
 		out.ServerLiveInfo.Interfaces = append(out.ServerLiveInfo.Interfaces, entry)
 	}

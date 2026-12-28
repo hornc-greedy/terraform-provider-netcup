@@ -95,12 +95,21 @@ type ServerLiveInfo struct {
 	Vsock                       *bool            `json:"vsock"`
 }
 
-// LiveInterface is the subset of an entry of serverLiveInfo.interfaces the
-// provider reads.
+// LiveInterface mirrors the ServerInterface schema, an entry of
+// serverLiveInfo.interfaces.
 type LiveInterface struct {
-	Mac           string `json:"mac"`
-	VlanInterface bool   `json:"vlanInterface"`
-	VlanID        *int   `json:"vlanId"`
+	Mac                    string   `json:"mac"`
+	Driver                 string   `json:"driver"`
+	MTU                    *int64   `json:"mtu"`
+	SpeedInMBits           *int64   `json:"speedInMBits"`
+	RxMonthlyInMiB         *int64   `json:"rxMonthlyInMiB"`
+	TxMonthlyInMiB         *int64   `json:"txMonthlyInMiB"`
+	IPv4Addresses          []string `json:"ipv4Addresses"`
+	IPv6LinkLocalAddresses []string `json:"ipv6LinkLocalAddresses"`
+	IPv6NetworkPrefixes    []string `json:"ipv6NetworkPrefixes"`
+	TrafficThrottled       *bool    `json:"trafficThrottled"`
+	VlanInterface          bool     `json:"vlanInterface"`
+	VlanID                 *int     `json:"vlanId"`
 }
 
 // IPv4Address mirrors an entry of an interface's ipv4Addresses. Its rDNS is a

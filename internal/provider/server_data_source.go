@@ -82,30 +82,46 @@ type serverLiveDisk struct {
 	AllocationInMiB types.Int64  `tfsdk:"allocation_in_mib"`
 }
 
+type serverLiveInterface struct {
+	Mac                    types.String `tfsdk:"mac"`
+	Driver                 types.String `tfsdk:"driver"`
+	MTU                    types.Int64  `tfsdk:"mtu"`
+	SpeedInMBits           types.Int64  `tfsdk:"speed_in_mbits"`
+	RxMonthlyInMiB         types.Int64  `tfsdk:"rx_monthly_in_mib"`
+	TxMonthlyInMiB         types.Int64  `tfsdk:"tx_monthly_in_mib"`
+	IPv4Addresses          []string     `tfsdk:"ipv4_addresses"`
+	IPv6LinkLocalAddresses []string     `tfsdk:"ipv6_link_local_addresses"`
+	IPv6NetworkPrefixes    []string     `tfsdk:"ipv6_network_prefixes"`
+	TrafficThrottled       types.Bool   `tfsdk:"traffic_throttled"`
+	VlanInterface          types.Bool   `tfsdk:"vlan_interface"`
+	VlanID                 types.Int64  `tfsdk:"vlan_id"`
+}
+
 type serverLiveModel struct {
-	State                       types.String     `tfsdk:"state"`
-	Autostart                   types.Bool       `tfsdk:"autostart"`
-	UEFI                        types.Bool       `tfsdk:"uefi"`
-	Bootorder                   []string         `tfsdk:"bootorder"`
-	Disks                       []serverLiveDisk `tfsdk:"disks"`
-	RequiredStorageOptimization types.String     `tfsdk:"required_storage_optimization"`
-	Template                    types.String     `tfsdk:"template"`
-	UptimeInSeconds             types.Int64      `tfsdk:"uptime_in_seconds"`
-	CurrentServerMemoryInMiB    types.Int64      `tfsdk:"current_server_memory_in_mib"`
-	MaxServerMemoryInMiB        types.Int64      `tfsdk:"max_server_memory_in_mib"`
-	CPUCount                    types.Int64      `tfsdk:"cpu_count"`
-	CPUMaxCount                 types.Int64      `tfsdk:"cpu_max_count"`
-	Sockets                     types.Int64      `tfsdk:"sockets"`
-	CoresPerSocket              types.Int64      `tfsdk:"cores_per_socket"`
-	LatestQemu                  types.Bool       `tfsdk:"latest_qemu"`
-	ConfigChanged               types.Bool       `tfsdk:"config_changed"`
-	OSOptimization              types.String     `tfsdk:"os_optimization"`
-	NestedGuest                 types.Bool       `tfsdk:"nested_guest"`
-	MachineType                 types.String     `tfsdk:"machine_type"`
-	KeyboardLayout              types.String     `tfsdk:"keyboard_layout"`
-	CloudinitAttached           types.Bool       `tfsdk:"cloudinit_attached"`
-	BackupTime                  types.String     `tfsdk:"backup_time"`
-	Vsock                       types.Bool       `tfsdk:"vsock"`
+	State                       types.String          `tfsdk:"state"`
+	Autostart                   types.Bool            `tfsdk:"autostart"`
+	UEFI                        types.Bool            `tfsdk:"uefi"`
+	Bootorder                   []string              `tfsdk:"bootorder"`
+	Disks                       []serverLiveDisk      `tfsdk:"disks"`
+	Interfaces                  []serverLiveInterface `tfsdk:"interfaces"`
+	RequiredStorageOptimization types.String          `tfsdk:"required_storage_optimization"`
+	Template                    types.String          `tfsdk:"template"`
+	UptimeInSeconds             types.Int64           `tfsdk:"uptime_in_seconds"`
+	CurrentServerMemoryInMiB    types.Int64           `tfsdk:"current_server_memory_in_mib"`
+	MaxServerMemoryInMiB        types.Int64           `tfsdk:"max_server_memory_in_mib"`
+	CPUCount                    types.Int64           `tfsdk:"cpu_count"`
+	CPUMaxCount                 types.Int64           `tfsdk:"cpu_max_count"`
+	Sockets                     types.Int64           `tfsdk:"sockets"`
+	CoresPerSocket              types.Int64           `tfsdk:"cores_per_socket"`
+	LatestQemu                  types.Bool            `tfsdk:"latest_qemu"`
+	ConfigChanged               types.Bool            `tfsdk:"config_changed"`
+	OSOptimization              types.String          `tfsdk:"os_optimization"`
+	NestedGuest                 types.Bool            `tfsdk:"nested_guest"`
+	MachineType                 types.String          `tfsdk:"machine_type"`
+	KeyboardLayout              types.String          `tfsdk:"keyboard_layout"`
+	CloudinitAttached           types.Bool            `tfsdk:"cloudinit_attached"`
+	BackupTime                  types.String          `tfsdk:"backup_time"`
+	Vsock                       types.Bool            `tfsdk:"vsock"`
 }
 
 // serverLive converts the live info, which netcup may not report.
@@ -120,9 +136,26 @@ func serverLive(l *scp.ServerLiveInfo) *serverLiveModel {
 			CapacityInMiB: types.Int64PointerValue(d.CapacityInMiB), AllocationInMiB: types.Int64PointerValue(d.AllocationInMiB),
 		})
 	}
+	interfaces := make([]serverLiveInterface, 0, len(l.Interfaces))
+	for _, i := range l.Interfaces {
+		vlanID := types.Int64Null()
+		if i.VlanID != nil {
+			vlanID = types.Int64Value(int64(*i.VlanID))
+		}
+		interfaces = append(interfaces, serverLiveInterface{
+			Mac: optString(i.Mac), Driver: optString(i.Driver),
+			MTU: types.Int64PointerValue(i.MTU), SpeedInMBits: types.Int64PointerValue(i.SpeedInMBits),
+			RxMonthlyInMiB: types.Int64PointerValue(i.RxMonthlyInMiB), TxMonthlyInMiB: types.Int64PointerValue(i.TxMonthlyInMiB),
+			IPv4Addresses:          append([]string{}, i.IPv4Addresses...),
+			IPv6LinkLocalAddresses: append([]string{}, i.IPv6LinkLocalAddresses...),
+			IPv6NetworkPrefixes:    append([]string{}, i.IPv6NetworkPrefixes...),
+			TrafficThrottled:       types.BoolPointerValue(i.TrafficThrottled),
+			VlanInterface:          types.BoolValue(i.VlanInterface), VlanID: vlanID,
+		})
+	}
 	return &serverLiveModel{
 		State: optString(l.State), Autostart: types.BoolValue(l.Autostart), UEFI: types.BoolValue(l.UEFI),
-		Bootorder: append([]string{}, l.Bootorder...), Disks: disks,
+		Bootorder: append([]string{}, l.Bootorder...), Disks: disks, Interfaces: interfaces,
 		RequiredStorageOptimization: optString(l.RequiredStorageOptimization),
 		Template:                    types.StringPointerValue(l.Template),
 		UptimeInSeconds:             types.Int64PointerValue(l.UptimeInSeconds),
@@ -216,7 +249,7 @@ func (d *serverDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 			"gpu_driver_available":         schema.BoolAttribute{Computed: true, MarkdownDescription: "Whether `netcup_server_gpu_driver` has a driver for the server."},
 			"server_live_info": schema.SingleNestedAttribute{
 				Computed:            true,
-				MarkdownDescription: "Live state of the server. Null if not loaded or if netcup cannot report it. `netcup_server_interfaces` has the interfaces.",
+				MarkdownDescription: "Live state of the server. Null if not loaded or if netcup cannot report it.",
 				Attributes: map[string]schema.Attribute{
 					"state":     schema.StringAttribute{Computed: true, MarkdownDescription: "Power state."},
 					"autostart": schema.BoolAttribute{Computed: true, MarkdownDescription: "Whether the server starts with its node."},
@@ -230,6 +263,24 @@ func (d *serverDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 							"driver":            schema.StringAttribute{Computed: true, MarkdownDescription: "Driver."},
 							"capacity_in_mib":   schema.Int64Attribute{Computed: true, MarkdownDescription: "Capacity in MiB."},
 							"allocation_in_mib": schema.Int64Attribute{Computed: true, MarkdownDescription: "Allocation in MiB."},
+						}},
+					},
+					"interfaces": schema.ListNestedAttribute{
+						Computed:            true,
+						MarkdownDescription: "Network interfaces of the server. `netcup_server_interfaces` has the details of their addresses, such as the reverse DNS.",
+						NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
+							"mac":                       schema.StringAttribute{Computed: true, MarkdownDescription: "MAC address."},
+							"driver":                    schema.StringAttribute{Computed: true, MarkdownDescription: "NIC driver."},
+							"mtu":                       schema.Int64Attribute{Computed: true, MarkdownDescription: "MTU."},
+							"speed_in_mbits":            schema.Int64Attribute{Computed: true, MarkdownDescription: "Link speed in MBit/s."},
+							"rx_monthly_in_mib":         schema.Int64Attribute{Computed: true, MarkdownDescription: "The `rxMonthlyInMiB` value of netcup."},
+							"tx_monthly_in_mib":         schema.Int64Attribute{Computed: true, MarkdownDescription: "The `txMonthlyInMiB` value of netcup."},
+							"ipv4_addresses":            schema.ListAttribute{Computed: true, ElementType: types.StringType, MarkdownDescription: "IPv4 addresses."},
+							"ipv6_link_local_addresses": schema.ListAttribute{Computed: true, ElementType: types.StringType, MarkdownDescription: "Link-local IPv6 addresses."},
+							"ipv6_network_prefixes":     schema.ListAttribute{Computed: true, ElementType: types.StringType, MarkdownDescription: "IPv6 network prefixes."},
+							"traffic_throttled":         schema.BoolAttribute{Computed: true, MarkdownDescription: "Whether netcup throttles the traffic."},
+							"vlan_interface":            schema.BoolAttribute{Computed: true, MarkdownDescription: "Whether the interface belongs to a VLAN."},
+							"vlan_id":                   schema.Int64Attribute{Computed: true, MarkdownDescription: "Id of the VLAN, null without one."},
 						}},
 					},
 					"required_storage_optimization": schema.StringAttribute{Computed: true, MarkdownDescription: "`INCONSISTENT`, `COMPAT`, `SLOW`, `FAST` or `NO`. `netcup_server_storage_optimization` runs an optimization."},
