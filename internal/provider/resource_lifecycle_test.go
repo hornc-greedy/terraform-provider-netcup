@@ -202,6 +202,57 @@ func TestSnapshotCreateKeepsNoStateAfterRejection(t *testing.T) {
 	}
 }
 
+func rescueSystemValues() map[string]tftypes.Value {
+	return map[string]tftypes.Value{
+		"server_id": tftypes.NewValue(tftypes.Number, mockapi.DefaultServerID),
+		"timeouts":  timeoutsValue("1s"),
+	}
+}
+
+func TestRescueSystemStartsServerAfterTimeout(t *testing.T) {
+	const start = `{"state":"ON"}`
+
+	t.Run("create", func(t *testing.T) {
+		m := mockapi.New(t)
+		r := newProtocolResource(t, m, "netcup_server_rescue_system")
+		m.HoldTasksNamed("ServerActivateRescueSystem")
+		if _, errs := r.apply(r.plan(r.null(), rescueSystemValues())); errs == "" {
+			t.Fatal("create with a task that does not end in time: got no error, want one")
+		}
+		if got := m.PatchBodies(); got[len(got)-1] != start {
+			t.Errorf("server changes = %q, want %s last", got, start)
+		}
+	})
+
+	t.Run("destroy", func(t *testing.T) {
+		m := mockapi.New(t)
+		r := newProtocolResource(t, m, "netcup_server_rescue_system")
+		state := r.create(rescueSystemValues())
+		created := len(m.PatchBodies())
+		m.HoldTasksNamed("ServerDeactivateRescueSystem")
+		if errs := r.destroy(state); errs == "" {
+			t.Fatal("destroy with a task that does not end in time: got no error, want one")
+		}
+		if got := m.PatchBodies()[created:]; len(got) != 1 || got[0] != start {
+			t.Errorf("server changes during destroy = %q, want only %s", got, start)
+		}
+	})
+}
+
+func TestRescueSystemDestroyLeavesServerAloneAfterRejection(t *testing.T) {
+	m := mockapi.New(t)
+	r := newProtocolResource(t, m, "netcup_server_rescue_system")
+	state := r.create(rescueSystemValues())
+	created := len(m.PatchBodies())
+	m.FailNext(http.MethodDelete, fmt.Sprintf("/api/v1/servers/%d/rescuesystem", mockapi.DefaultServerID), http.StatusForbidden, 1)
+	if errs := r.destroy(state); errs == "" {
+		t.Fatal("destroy that netcup rejects: got no error, want one")
+	}
+	if got := m.PatchBodies()[created:]; len(got) != 0 {
+		t.Errorf("server changes during a rejected destroy = %q, want none", got)
+	}
+}
+
 func TestCloudDNSRecordUpdateKeepsRecordAfterFailedRead(t *testing.T) {
 	m := mockapi.New(t)
 	r := newProtocolResource(t, m, "netcup_clouddns_record")

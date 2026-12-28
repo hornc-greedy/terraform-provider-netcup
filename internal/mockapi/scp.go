@@ -147,6 +147,7 @@ type scpState struct {
 	failoverV6        map[int]*failoverIP
 	tasks             map[string]*taskInfo
 	taskOverride      *taskInfo
+	heldTaskName      string
 	user              user
 	objects           map[string]map[string]*mockObject
 	uploads           map[string]*mockUpload
@@ -408,6 +409,9 @@ func (s *Server) getTask(c *call) (int, any) {
 	}
 	out := *t
 	out.State = "FINISHED"
+	if t.Name == s.scp.heldTaskName {
+		out.State = "RUNNING"
+	}
 	if f := s.scp.taskOverride; f != nil {
 		out.State, out.ResponseError = f.State, f.ResponseError
 	}
@@ -1712,6 +1716,13 @@ func (s *Server) HoldTasks() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.scp.taskOverride = &taskInfo{State: "RUNNING"}
+}
+
+// HoldTasksNamed keeps the tasks with the given name in state RUNNING.
+func (s *Server) HoldTasksNamed(name string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.scp.heldTaskName = name
 }
 
 // FinishTask ends a task started with StartTask.

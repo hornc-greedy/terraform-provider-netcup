@@ -624,8 +624,8 @@ func TestMockRescueSystem(t *testing.T) {
 	c, m := mockClient(t)
 	ctx := context.Background()
 	const id = mockapi.DefaultServerID
-	if err := c.DeactivateRescueSystem(ctx, id); !HasCode(err, RescueSystemNotActive) {
-		t.Fatalf("deactivating an inactive rescue system: %v", err)
+	if started, err := c.DeactivateRescueSystem(ctx, id); !HasCode(err, RescueSystemNotActive) || started {
+		t.Fatalf("deactivating an inactive rescue system: %v %v", started, err)
 	}
 	if started, err := c.ActivateRescueSystem(ctx, id); !HasCode(err, "server.rescuesystem.invalidstate") || started {
 		t.Fatalf("activating on a running server: %v %v", started, err)
@@ -641,8 +641,8 @@ func TestMockRescueSystem(t *testing.T) {
 	if started, err := c.ActivateRescueSystem(ctx, id); err == nil || started {
 		t.Fatalf("activating an active rescue system: %v %v", started, err)
 	}
-	if err := c.DeactivateRescueSystem(ctx, id); err != nil {
-		t.Fatalf("DeactivateRescueSystem: %v", err)
+	if started, err := c.DeactivateRescueSystem(ctx, id); err != nil || !started {
+		t.Fatalf("DeactivateRescueSystem: %v %v", started, err)
 	}
 	status, err = c.GetRescueSystem(ctx, id)
 	if err != nil || *status.Active || status.Password != "" {

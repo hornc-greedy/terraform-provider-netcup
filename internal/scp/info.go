@@ -358,12 +358,14 @@ func (c *Client) ActivateRescueSystem(ctx context.Context, serverID int) (starte
 
 // DeactivateRescueSystem deactivates the rescue system, which shuts the server
 // down, and waits for the task.
-func (c *Client) DeactivateRescueSystem(ctx context.Context, serverID int) error {
+// started tells whether netcup accepted the request, also if the task fails
+// afterwards.
+func (c *Client) DeactivateRescueSystem(ctx context.Context, serverID int) (started bool, err error) {
 	var task TaskInfo
 	if err := c.do(ctx, http.MethodDelete, serverPath(serverID)+"/rescuesystem", nil, &task); err != nil {
-		return err
+		return false, err
 	}
-	return c.waitForTask(ctx, task.UUID)
+	return true, c.waitForTask(ctx, task.UUID)
 }
 
 // postTask sends a POST that starts a task and waits for it.

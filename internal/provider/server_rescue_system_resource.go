@@ -123,10 +123,18 @@ func (r *serverRescueSystemResource) Create(ctx context.Context, req resource.Cr
 		resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 	}
 	if server.LiveInfo.State == "RUNNING" {
-		if err := r.client.PatchServerState(ctx, serverID, "ON", ""); err != nil {
+		if err := r.startServer(ctx, serverID, createTimeout); err != nil {
 			resp.Diagnostics.AddError("Error starting server", err.Error())
 		}
 	}
+}
+
+// startServer starts the server again within its own timeout. It also runs after
+// ctx has ended, because the server would stay off otherwise.
+func (r *serverRescueSystemResource) startServer(ctx context.Context, serverID int, timeout time.Duration) error {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), timeout)
+	defer cancel()
+	return r.client.PatchServerState(ctx, serverID, "ON", "")
 }
 
 func (r *serverRescueSystemResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -180,16 +188,15 @@ func (r *serverRescueSystemResource) Delete(ctx context.Context, req resource.De
 		resp.Diagnostics.AddError("Error reading server", err.Error())
 		return
 	}
-	err = r.client.DeactivateRescueSystem(ctx, serverID)
+	started, err := r.client.DeactivateRescueSystem(ctx, serverID)
 	if scp.HasCode(err, scp.RescueSystemNotActive) {
 		return
 	}
 	if err != nil {
 		resp.Diagnostics.AddError("Error deactivating rescue system", err.Error())
-		return
 	}
-	if server.LiveInfo.State == "RUNNING" {
-		if err := r.client.PatchServerState(ctx, serverID, "ON", ""); err != nil {
+	if started && server.LiveInfo.State == "RUNNING" {
+		if err := r.startServer(ctx, serverID, deleteTimeout); err != nil {
 			resp.Diagnostics.AddError("Error starting server", err.Error())
 		}
 	}
