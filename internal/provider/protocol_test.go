@@ -171,6 +171,17 @@ func (r *protocolResource) read(state *tfprotov6.DynamicValue) *tfprotov6.Dynami
 	return resp.NewState
 }
 
+// destroy returns the errors, which a test may expect.
+func (r *protocolResource) destroy(state *tfprotov6.DynamicValue) string {
+	r.t.Helper()
+	_, errs := r.apply(protocolPlan{
+		PlanResourceChangeResponse: &tfprotov6.PlanResourceChangeResponse{PlannedState: r.null()},
+		prior:                      state,
+		config:                     r.null(),
+	})
+	return errs
+}
+
 // create plans and applies a new resource, which must succeed.
 func (r *protocolResource) create(values map[string]tftypes.Value) *tfprotov6.DynamicValue {
 	r.t.Helper()

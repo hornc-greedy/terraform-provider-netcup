@@ -223,7 +223,13 @@ func (r *serverInterfaceResource) Delete(ctx context.Context, req resource.Delet
 	}
 	ctx, cancel := context.WithTimeout(ctx, deleteTimeout)
 	defer cancel()
-	if err := r.client.DeleteInterface(ctx, int(state.ServerID.ValueInt64()), state.Mac.ValueString()); err != nil {
+	serverID, mac := int(state.ServerID.ValueInt64()), state.Mac.ValueString()
+	if err := r.client.DeleteInterface(ctx, serverID, mac); err != nil {
+		// The specification lists no 404 for the delete, so only a read shows that
+		// the interface is already gone.
+		if _, readErr := r.client.GetInterface(ctx, serverID, mac); scp.IsNotFound(readErr) {
+			return
+		}
 		resp.Diagnostics.AddError("Error deleting server interface", err.Error())
 	}
 }

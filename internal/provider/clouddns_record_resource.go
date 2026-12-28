@@ -212,6 +212,11 @@ func (r *cloudDNSRecordResource) Delete(ctx context.Context, req resource.Delete
 		return
 	}
 	if err := r.client.ChangeRecords(ctx, state.DomainID.ValueInt64(), nil, []clouddns.RecordInput{state.input()}); err != nil {
+		// The specification names no error code for a missing record, so only a read
+		// shows that it is already gone.
+		if record, findErr := r.find(ctx, state); findErr == nil && record == nil {
+			return
+		}
 		resp.Diagnostics.AddError("Error deleting CloudDNS record", err.Error())
 	}
 }

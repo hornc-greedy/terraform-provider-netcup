@@ -88,6 +88,77 @@ func TestCreateKeepsObjectAfterFailedRead(t *testing.T) {
 	}
 }
 
+func TestDestroyAcceptsMissingObject(t *testing.T) {
+	tests := map[string]map[string]tftypes.Value{
+		"netcup_server_snapshot":  snapshotValues(),
+		"netcup_server_interface": interfaceValues(),
+		"netcup_clouddns_record":  cloudDNSRecordValues("192.0.2.1"),
+		"netcup_ssh_key": {
+			"name": tftypes.NewValue(tftypes.String, "k"),
+			"key":  tftypes.NewValue(tftypes.String, testAccSSHPubKey),
+		},
+		"netcup_firewall_policy": {
+			"name": tftypes.NewValue(tftypes.String, "p"),
+		},
+	}
+	for typeName, values := range tests {
+		t.Run(typeName, func(t *testing.T) {
+			r := newProtocolResource(t, mockapi.New(t), typeName)
+			state := r.create(values)
+			if errs := r.destroy(state); errs != "" {
+				t.Fatalf("destroy: %s", errs)
+			}
+			if errs := r.destroy(state); errs != "" {
+				t.Errorf("destroy of a missing object: got %s, want no error", errs)
+			}
+		})
+	}
+}
+
+func TestServerInterfaceDestroyReportsRejectedDelete(t *testing.T) {
+	m := mockapi.New(t)
+	r := newProtocolResource(t, m, "netcup_server_interface")
+	state := r.create(interfaceValues())
+	m.FailNextPrefix(http.MethodDelete, fmt.Sprintf("/api/v1/servers/%d/interfaces/", mockapi.DefaultServerID), http.StatusUnprocessableEntity)
+	if errs := r.destroy(state); errs == "" {
+		t.Error("destroy of an existing interface that netcup rejects: got no error, want one")
+	}
+}
+
+func TestCloudDNSRecordDestroyReportsRejectedDelete(t *testing.T) {
+	m := mockapi.New(t)
+	r := newProtocolResource(t, m, "netcup_clouddns_record")
+	state := r.create(cloudDNSRecordValues("192.0.2.1"))
+	m.FailNext(http.MethodPost, cloudDNSDomainPath+"changeset", http.StatusUnprocessableEntity, 1)
+	if errs := r.destroy(state); errs == "" {
+		t.Error("destroy of an existing record that netcup rejects: got no error, want one")
+	}
+}
+
+func TestCloudDNSRecordDestroyReportsFailedDeleteAndRead(t *testing.T) {
+	m := mockapi.New(t)
+	r := newProtocolResource(t, m, "netcup_clouddns_record")
+	state := r.create(cloudDNSRecordValues("192.0.2.1"))
+	m.FailNext(http.MethodPost, cloudDNSDomainPath+"changeset", http.StatusUnprocessableEntity, 1)
+	m.FailNextPrefix(http.MethodGet, cloudDNSDomainPath, http.StatusForbidden)
+	if errs := r.destroy(state); errs == "" {
+		t.Error("destroy with a rejected delete and a failed read: got no error, want one")
+	}
+}
+
+func TestCloudDNSRecordDestroyAfterNormalizedRData(t *testing.T) {
+	m := mockapi.New(t)
+	m.NormalizeRData()
+	r := newProtocolResource(t, m, "netcup_clouddns_record")
+	state, errs := r.apply(r.plan(r.null(), cloudDNSRecordValues("192.0.2.1")))
+	if errs == "" {
+		t.Fatal("create of a record that netcup stores in another form: got no error, want one")
+	}
+	if errs := r.destroy(state); errs != "" {
+		t.Errorf("destroy after the failed create: got %s, want no error", errs)
+	}
+}
+
 func TestCloudDNSRecordUpdateKeepsRecordAfterFailedRead(t *testing.T) {
 	m := mockapi.New(t)
 	r := newProtocolResource(t, m, "netcup_clouddns_record")

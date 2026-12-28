@@ -146,7 +146,7 @@ func (r *sshKeyResource) Delete(ctx context.Context, req resource.DeleteRequest,
 		resp.Diagnostics.AddError("Invalid SSH key id", err.Error())
 		return
 	}
-	if err := r.client.DeleteSSHKey(ctx, id); err != nil {
+	if err := r.client.DeleteSSHKey(ctx, id); err != nil && !scp.IsNotFound(err) {
 		resp.Diagnostics.AddError("Error deleting SSH key", err.Error())
 	}
 }

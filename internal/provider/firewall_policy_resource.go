@@ -263,7 +263,7 @@ func (r *firewallPolicyResource) Delete(ctx context.Context, req resource.Delete
 		resp.Diagnostics.AddError("Invalid policy id", err.Error())
 		return
 	}
-	if err := r.client.DeleteFirewallPolicy(ctx, id); err != nil {
+	if err := r.client.DeleteFirewallPolicy(ctx, id); err != nil && !scp.IsNotFound(err) {
 		resp.Diagnostics.AddError("Error deleting firewall policy", err.Error())
 	}
 }

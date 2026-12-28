@@ -209,7 +209,7 @@ func (r *serverSnapshotResource) Delete(ctx context.Context, req resource.Delete
 	}
 	ctx, cancel := context.WithTimeout(ctx, deleteTimeout)
 	defer cancel()
-	if err := r.client.DeleteSnapshot(ctx, int(state.ServerID.ValueInt64()), state.Name.ValueString()); err != nil {
+	if err := r.client.DeleteSnapshot(ctx, int(state.ServerID.ValueInt64()), state.Name.ValueString()); err != nil && !scp.IsNotFound(err) {
 		resp.Diagnostics.AddError("Error deleting snapshot", err.Error())
 	}
 }
