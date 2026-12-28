@@ -158,6 +158,19 @@ func (r *protocolResource) apply(plan protocolPlan) (*tfprotov6.DynamicValue, st
 	return resp.NewState, protocolErrors(resp.Diagnostics)
 }
 
+// read refreshes a state, which must succeed.
+func (r *protocolResource) read(state *tfprotov6.DynamicValue) *tfprotov6.DynamicValue {
+	r.t.Helper()
+	resp, err := r.server.ReadResource(context.Background(), &tfprotov6.ReadResourceRequest{TypeName: r.typeName, CurrentState: state})
+	if err != nil {
+		r.t.Fatalf("ReadResource of %s: %v", r.typeName, err)
+	}
+	if text := protocolErrors(resp.Diagnostics); text != "" {
+		r.t.Fatalf("ReadResource of %s: %s", r.typeName, text)
+	}
+	return resp.NewState
+}
+
 // create plans and applies a new resource, which must succeed.
 func (r *protocolResource) create(values map[string]tftypes.Value) *tfprotov6.DynamicValue {
 	r.t.Helper()

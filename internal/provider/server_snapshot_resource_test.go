@@ -8,10 +8,27 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+
+	"github.com/hornc-greedy/terraform-provider-netcup/internal/mockapi"
 )
+
+func TestServerSnapshotKeepsEmptyDescription(t *testing.T) {
+	r := newProtocolResource(t, mockapi.New(t), "netcup_server_snapshot")
+	config := map[string]tftypes.Value{
+		"server_id":   tftypes.NewValue(tftypes.Number, mockapi.DefaultServerID),
+		"name":        tftypes.NewValue(tftypes.String, "s"),
+		"description": tftypes.NewValue(tftypes.String, ""),
+		"disk_name":   tftypes.NewValue(tftypes.String, "vda"),
+	}
+	plan := r.plan(r.read(r.create(config)), config)
+	if len(plan.RequiresReplace) != 0 {
+		t.Errorf("plan of the same config after a refresh replaces the snapshot because of %v, want no replacement", plan.RequiresReplace)
+	}
+}
 
 func TestAccServerSnapshotResource(t *testing.T) {
 	serverID := testAccLiveServerID(t)

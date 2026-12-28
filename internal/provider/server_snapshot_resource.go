@@ -172,7 +172,7 @@ func (r *serverSnapshotResource) Read(ctx context.Context, req resource.ReadRequ
 		resp.State.RemoveResource(ctx)
 		return
 	}
-	state.Description = optString(snap.Description)
+	state.Description = keptString(state.Description, snap.Description)
 	state.DiskName = types.StringNull()
 	if !snap.Online && len(snap.Disks) == 1 {
 		state.DiskName = types.StringValue(snap.Disks[0])
