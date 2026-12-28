@@ -376,6 +376,14 @@ func (s *Server) ChallengeCount() int {
 	return len(s.dns.challenges[CloudDNSDomainID])
 }
 
+// AddRecordWithoutTTL adds a record with a null TTL outside of Terraform.
+func (s *Server) AddRecordWithoutTTL(name, recordType, rdata string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	active := s.dns.active(CloudDNSDomainID)
+	active.records = append(active.records, dnsRecord{Identifier: s.dns.identifier(), Name: name, Type: recordType, RData: rdata})
+}
+
 // SetRecordRData changes a record outside of Terraform.
 func (s *Server) SetRecordRData(name, recordType, rdata string) {
 	s.mu.Lock()

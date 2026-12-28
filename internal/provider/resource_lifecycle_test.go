@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/hornc-greedy/terraform-provider-netcup/internal/mockapi"
@@ -156,6 +157,38 @@ func TestCloudDNSRecordDestroyAfterNormalizedRData(t *testing.T) {
 	}
 	if errs := r.destroy(state); errs != "" {
 		t.Errorf("destroy after the failed create: got %s, want no error", errs)
+	}
+}
+
+// recordWithoutTTL is the state of an imported record that has no TTL at netcup.
+func recordWithoutTTL(t *testing.T, r *protocolResource) *tfprotov6.DynamicValue {
+	t.Helper()
+	values := cloudDNSRecordValues("192.0.2.1")
+	values["ttl"] = tftypes.NewValue(tftypes.Number, nil)
+	return r.read(protocolObject(t, r.schema, values))
+}
+
+func TestCloudDNSRecordDestroyWithoutTTL(t *testing.T) {
+	m := mockapi.New(t)
+	m.AddRecordWithoutTTL("lifecycle", "A", "192.0.2.1")
+	r := newProtocolResource(t, m, "netcup_clouddns_record")
+	if errs := r.destroy(recordWithoutTTL(t, r)); errs != "" {
+		t.Errorf("destroy of a record without a TTL: got %s, want no error", errs)
+	}
+	if got := m.RecordRData("lifecycle", "A"); len(got) != 0 {
+		t.Errorf("records after destroy = %q, want none", got)
+	}
+}
+
+func TestCloudDNSRecordUpdateWithoutTTL(t *testing.T) {
+	m := mockapi.New(t)
+	m.AddRecordWithoutTTL("lifecycle", "A", "192.0.2.1")
+	r := newProtocolResource(t, m, "netcup_clouddns_record")
+	if _, errs := r.apply(r.plan(recordWithoutTTL(t, r), cloudDNSRecordValues("192.0.2.2"))); errs != "" {
+		t.Errorf("update of a record without a TTL: got %s, want no error", errs)
+	}
+	if got := m.RecordRData("lifecycle", "A"); len(got) != 1 || got[0] != "192.0.2.2" {
+		t.Errorf("records after update = %q, want only 192.0.2.2", got)
 	}
 }
 

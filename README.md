@@ -194,6 +194,8 @@ and need Terraform 1.14 or newer. OpenTofu does not support actions, see
     can send the same record in both lists.
   - If netcup stores `rdata` in another form, apply fails with a message naming
     it.
+  - netcup finds the record to delete by name, type and `rdata`. For an imported
+    record without a TTL the provider sends a TTL of 1.
 
 ## Developing the Provider
 

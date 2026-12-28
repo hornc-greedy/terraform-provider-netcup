@@ -26,6 +26,9 @@ var (
 	_ resource.ResourceWithImportState = (*cloudDNSRecordResource)(nil)
 )
 
+// minTTL is the minimum of the DnsRecordInput schema.
+const minTTL = 1
+
 type cloudDNSRecordResource struct {
 	client *clouddns.Client
 }
@@ -82,7 +85,7 @@ func (r *cloudDNSRecordResource) Schema(_ context.Context, _ resource.SchemaRequ
 			"ttl": schema.Int64Attribute{
 				Required:            true,
 				MarkdownDescription: "TTL in seconds.",
-				Validators:          []validator.Int64{int64validator.AtLeast(1)},
+				Validators:          []validator.Int64{int64validator.AtLeast(minTTL)},
 			},
 		},
 	}
@@ -98,7 +101,9 @@ func (r *cloudDNSRecordResource) Configure(_ context.Context, req resource.Confi
 
 func (m cloudDNSRecordModel) input() clouddns.RecordInput {
 	return clouddns.RecordInput{
-		Name: m.Name.ValueString(), Type: m.Type.ValueString(), RData: m.RData.ValueString(), TTL: m.TTL.ValueInt64(),
+		Name: m.Name.ValueString(), Type: m.Type.ValueString(), RData: m.RData.ValueString(),
+		// An imported record can have no TTL, but a changeset requires one.
+		TTL: max(m.TTL.ValueInt64(), minTTL),
 	}
 }
 
