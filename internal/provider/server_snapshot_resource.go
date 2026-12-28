@@ -142,19 +142,26 @@ func (r *serverSnapshotResource) Create(ctx context.Context, req resource.Create
 	}
 	ctx, cancel := context.WithTimeout(ctx, createTimeout)
 	defer cancel()
-	snap, err := r.client.CreateSnapshot(ctx, int(plan.ServerID.ValueInt64()),
+	serverID := int(plan.ServerID.ValueInt64())
+	err := r.client.CreateSnapshot(ctx, serverID,
 		plan.Name.ValueString(), plan.Description.ValueString(), plan.DiskName.ValueString(), plan.Online.ValueBool())
 	if err != nil {
 		resp.Diagnostics.AddError("Error creating snapshot", err.Error())
 		return
 	}
-	plan.ID = types.StringValue(strconv.FormatInt(plan.ServerID.ValueInt64(), 10) + "/" + plan.Name.ValueString())
+	plan.ID = types.StringValue(strconv.Itoa(serverID) + "/" + plan.Name.ValueString())
+	plan.State = types.StringValue("")
+	// The snapshot exists, so a failed read must not lose it.
+	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
+	snap, err := r.client.GetSnapshot(ctx, serverID, plan.Name.ValueString())
+	if err != nil {
+		resp.Diagnostics.AddError("Error reading snapshot", err.Error())
+		return
+	}
 	if snap != nil {
 		plan.State = types.StringValue(snap.State)
-	} else {
-		plan.State = types.StringValue("")
+		resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 	}
-	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 }
 
 func (r *serverSnapshotResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {

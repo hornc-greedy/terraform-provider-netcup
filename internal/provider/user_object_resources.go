@@ -185,6 +185,9 @@ func (r *userObjectResource) Create(ctx context.Context, req resource.CreateRequ
 		resp.Diagnostics.AddError("Error uploading "+r.noun, err.Error())
 		return
 	}
+	// The object exists, so a failed read must not lose it.
+	plan.store(&scp.S3Object{Key: plan.Key.ValueString()})
+	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 	resp.Diagnostics.Append(r.refresh(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return

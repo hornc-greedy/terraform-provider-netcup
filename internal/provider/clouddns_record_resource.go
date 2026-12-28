@@ -153,6 +153,9 @@ func (r *cloudDNSRecordResource) Create(ctx context.Context, req resource.Create
 		resp.Diagnostics.AddError("Error creating CloudDNS record", err.Error())
 		return
 	}
+	// The record exists, so a failed read must not lose it.
+	plan.ID = plan.compositeID()
+	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 	if err := r.readBack(ctx, &plan); err != nil {
 		resp.Diagnostics.AddError("Error creating CloudDNS record", err.Error())
 		return
@@ -192,6 +195,9 @@ func (r *cloudDNSRecordResource) Update(ctx context.Context, req resource.Update
 		resp.Diagnostics.AddError("Error updating CloudDNS record", err.Error())
 		return
 	}
+	// The old record is gone, so a failed read must not keep it in the state.
+	plan.ID = plan.compositeID()
+	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 	if err := r.readBack(ctx, &plan); err != nil {
 		resp.Diagnostics.AddError("Error updating CloudDNS record", err.Error())
 		return

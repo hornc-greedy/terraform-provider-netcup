@@ -20,18 +20,12 @@ func TestSnapshotCreateWaitsForTask(t *testing.T) {
 				return 200, `{"uuid":"task-1","state":"RUNNING"}`
 			}
 			return 200, `{"uuid":"task-1","state":"FINISHED"}`
-		case method == "GET" && path == "/servers/5/snapshots/snap1":
-			return 200, `{"uuid":"s-1","name":"snap1","state":"SHUTOFF","disks":["scsi0"]}`
 		}
 		t.Fatalf("unexpected %s %s", method, path)
 		return 500, ""
 	})
-	snap, err := c.CreateSnapshot(context.Background(), 5, "snap1", "d", "", false)
-	if err != nil {
+	if err := c.CreateSnapshot(context.Background(), 5, "snap1", "d", "", false); err != nil {
 		t.Fatalf("CreateSnapshot: %v", err)
-	}
-	if snap.Name != "snap1" {
-		t.Fatalf("unexpected snapshot: %+v", snap)
 	}
 	if polls < 2 {
 		t.Fatalf("expected task to be polled until done, polls=%d", polls)

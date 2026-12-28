@@ -50,16 +50,13 @@ func (c *Client) GetSnapshot(ctx context.Context, serverID int, name string) (*S
 
 // CreateSnapshot creates a snapshot of the given server and waits for the
 // asynchronous task to finish. An empty diskName snapshots all disks.
-func (c *Client) CreateSnapshot(ctx context.Context, serverID int, name, description, diskName string, online bool) (*Snapshot, error) {
+func (c *Client) CreateSnapshot(ctx context.Context, serverID int, name, description, diskName string, online bool) error {
 	body := snapshotCreate{Name: name, Description: description, DiskName: diskName, OnlineSnapshot: online}
 	var task TaskInfo
 	if err := c.do(ctx, "POST", snapBase(serverID), body, &task); err != nil {
-		return nil, err
+		return err
 	}
-	if err := c.waitForTask(ctx, task.UUID); err != nil {
-		return nil, err
-	}
-	return c.GetSnapshot(ctx, serverID, name)
+	return c.waitForTask(ctx, task.UUID)
 }
 
 // DeleteSnapshot deletes a snapshot and waits for the asynchronous task to

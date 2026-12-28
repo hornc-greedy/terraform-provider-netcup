@@ -139,18 +139,18 @@ func (r *serverInterfaceResource) Create(ctx context.Context, req resource.Creat
 	ctx, cancel := context.WithTimeout(ctx, createTimeout)
 	defer cancel()
 	mac, err := r.client.CreateInterface(ctx, int(plan.ServerID.ValueInt64()), int(plan.VlanID.ValueInt64()), plan.Driver.ValueString())
+	if mac != "" {
+		// If the create or the read fails, Terraform taints the saved interface and
+		// replaces it at the next apply.
+		plan.ID = types.StringValue(fmt.Sprintf("%d/%s", plan.ServerID.ValueInt64(), mac))
+		plan.Mac = types.StringValue(mac)
+		plan.SpeedInMBits = types.Int64Null()
+		resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
+	}
 	if err != nil {
 		resp.Diagnostics.AddError("Error creating server interface", err.Error())
-		if mac != "" {
-			// Terraform taints the saved interface and replaces it at the next apply.
-			plan.ID = types.StringValue(fmt.Sprintf("%d/%s", plan.ServerID.ValueInt64(), mac))
-			plan.Mac = types.StringValue(mac)
-			plan.SpeedInMBits = types.Int64Null()
-			resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
-		}
 		return
 	}
-	plan.Mac = types.StringValue(mac)
 	found, err := r.read(ctx, &plan)
 	if err != nil {
 		resp.Diagnostics.AddError("Error reading server interface", err.Error())
