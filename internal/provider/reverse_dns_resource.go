@@ -93,6 +93,10 @@ func (r *reverseDNSResource) Read(ctx context.Context, req resource.ReadRequest,
 	}
 	hostname, err := r.client.GetReverseDNS(ctx, state.IP.ValueString())
 	if err != nil {
+		if scp.IsNotFound(err) {
+			resp.State.RemoveResource(ctx)
+			return
+		}
 		resp.Diagnostics.AddError("Error reading reverse DNS", err.Error())
 		return
 	}
@@ -125,7 +129,7 @@ func (r *reverseDNSResource) Delete(ctx context.Context, req resource.DeleteRequ
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if err := r.client.DeleteReverseDNS(ctx, state.IP.ValueString()); err != nil {
+	if err := r.client.DeleteReverseDNS(ctx, state.IP.ValueString()); err != nil && !scp.IsNotFound(err) {
 		resp.Diagnostics.AddError("Error deleting reverse DNS", err.Error())
 	}
 }

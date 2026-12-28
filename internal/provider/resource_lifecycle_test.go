@@ -116,6 +116,45 @@ func TestDestroyAcceptsMissingObject(t *testing.T) {
 	}
 }
 
+// netcup answers a GET for an IP or a server of another account with 404. The
+// specification does not say it.
+func TestObjectOfLostServer(t *testing.T) {
+	tests := []struct {
+		typeName string
+		values   map[string]tftypes.Value
+		path     string
+	}{
+		{"netcup_reverse_dns", map[string]tftypes.Value{
+			"ip":       tftypes.NewValue(tftypes.String, mockapi.DefaultIPv4),
+			"hostname": tftypes.NewValue(tftypes.String, "mail.example.com"),
+		}, "/api/v1/rdns/ipv4/" + mockapi.DefaultIPv4},
+		{"netcup_server_iso", map[string]tftypes.Value{
+			"server_id": tftypes.NewValue(tftypes.Number, mockapi.DefaultServerID),
+			"iso_id":    tftypes.NewValue(tftypes.Number, 1),
+		}, fmt.Sprintf("/api/v1/servers/%d/iso", mockapi.DefaultServerID)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.typeName+"/refresh", func(t *testing.T) {
+			m := mockapi.New(t)
+			r := newProtocolResource(t, m, tt.typeName)
+			state := r.create(tt.values)
+			m.FailNext(http.MethodGet, tt.path, http.StatusNotFound, 1)
+			if r.attributes(r.read(state)) != nil {
+				t.Error("refresh after a 404: the object is still in the state")
+			}
+		})
+		t.Run(tt.typeName+"/destroy", func(t *testing.T) {
+			m := mockapi.New(t)
+			r := newProtocolResource(t, m, tt.typeName)
+			state := r.create(tt.values)
+			m.FailNext(http.MethodDelete, tt.path, http.StatusNotFound, 1)
+			if errs := r.destroy(state); errs != "" {
+				t.Errorf("destroy after a 404: got %s, want no error", errs)
+			}
+		})
+	}
+}
+
 func TestServerInterfaceDestroyReportsRejectedDelete(t *testing.T) {
 	m := mockapi.New(t)
 	r := newProtocolResource(t, m, "netcup_server_interface")

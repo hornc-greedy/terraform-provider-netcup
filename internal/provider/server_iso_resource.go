@@ -157,6 +157,10 @@ func (r *serverIsoResource) Read(ctx context.Context, req resource.ReadRequest, 
 	}
 	iso, err := r.client.GetIso(ctx, int(state.ServerID.ValueInt64()))
 	if err != nil {
+		if scp.IsNotFound(err) {
+			resp.State.RemoveResource(ctx)
+			return
+		}
 		resp.Diagnostics.AddError("Error reading ISO", err.Error())
 		return
 	}
@@ -183,7 +187,7 @@ func (r *serverIsoResource) Delete(ctx context.Context, req resource.DeleteReque
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if err := r.client.DetachIso(ctx, int(state.ServerID.ValueInt64())); err != nil {
+	if err := r.client.DetachIso(ctx, int(state.ServerID.ValueInt64())); err != nil && !scp.IsNotFound(err) {
 		resp.Diagnostics.AddError("Error detaching ISO", err.Error())
 	}
 }
