@@ -143,16 +143,19 @@ func (r *serverSnapshotResource) Create(ctx context.Context, req resource.Create
 	ctx, cancel := context.WithTimeout(ctx, createTimeout)
 	defer cancel()
 	serverID := int(plan.ServerID.ValueInt64())
-	err := r.client.CreateSnapshot(ctx, serverID,
+	started, err := r.client.CreateSnapshot(ctx, serverID,
 		plan.Name.ValueString(), plan.Description.ValueString(), plan.DiskName.ValueString(), plan.Online.ValueBool())
+	if started {
+		// If the task or the read fails, Terraform taints the saved snapshot and
+		// replaces it at the next apply.
+		plan.ID = types.StringValue(strconv.Itoa(serverID) + "/" + plan.Name.ValueString())
+		plan.State = types.StringValue("")
+		resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
+	}
 	if err != nil {
 		resp.Diagnostics.AddError("Error creating snapshot", err.Error())
 		return
 	}
-	plan.ID = types.StringValue(strconv.Itoa(serverID) + "/" + plan.Name.ValueString())
-	plan.State = types.StringValue("")
-	// The snapshot exists, so a failed read must not lose it.
-	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 	snap, err := r.client.GetSnapshot(ctx, serverID, plan.Name.ValueString())
 	if err != nil {
 		resp.Diagnostics.AddError("Error reading snapshot", err.Error())

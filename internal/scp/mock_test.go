@@ -157,11 +157,11 @@ func TestMockServerFirewall(t *testing.T) {
 func TestMockSnapshots(t *testing.T) {
 	c, _ := mockClient(t)
 	ctx := context.Background()
-	if err := c.CreateSnapshot(ctx, mockapi.DefaultServerID, "s", "", "", false); err == nil {
-		t.Fatal("offline snapshot without disk must fail")
+	if started, err := c.CreateSnapshot(ctx, mockapi.DefaultServerID, "s", "", "", false); err == nil || started {
+		t.Fatalf("offline snapshot without disk must fail: %v %v", started, err)
 	}
-	if err := c.CreateSnapshot(ctx, mockapi.DefaultServerID, "s", "d", "vda", false); err != nil {
-		t.Fatalf("CreateSnapshot: %v", err)
+	if started, err := c.CreateSnapshot(ctx, mockapi.DefaultServerID, "s", "d", "vda", false); err != nil || !started {
+		t.Fatalf("CreateSnapshot: %v %v", started, err)
 	}
 	if got, err := c.GetSnapshot(ctx, mockapi.DefaultServerID, "s"); err != nil || got == nil || got.Disks[0] != "vda" {
 		t.Fatalf("GetSnapshot after create: %v %+v", err, got)
@@ -326,7 +326,7 @@ func TestMockMetrics(t *testing.T) {
 func TestMockSnapshotList(t *testing.T) {
 	c, m := mockClient(t)
 	ctx := context.Background()
-	if err := c.CreateSnapshot(ctx, mockapi.DefaultServerID, "s", "", "vda", false); err != nil {
+	if _, err := c.CreateSnapshot(ctx, mockapi.DefaultServerID, "s", "", "vda", false); err != nil {
 		t.Fatal(err)
 	}
 	snapshots, err := c.ListSnapshots(ctx, mockapi.DefaultServerID)

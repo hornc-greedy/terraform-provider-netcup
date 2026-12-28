@@ -159,6 +159,49 @@ func TestCloudDNSRecordDestroyAfterNormalizedRData(t *testing.T) {
 	}
 }
 
+// timeoutsValue is a timeouts attribute with the same limit for create and
+// delete.
+func timeoutsValue(limit string) tftypes.Value {
+	return tftypes.NewValue(
+		tftypes.Object{AttributeTypes: map[string]tftypes.Type{"create": tftypes.String, "delete": tftypes.String}},
+		map[string]tftypes.Value{
+			"create": tftypes.NewValue(tftypes.String, limit),
+			"delete": tftypes.NewValue(tftypes.String, limit),
+		},
+	)
+}
+
+func TestSnapshotCreateKeepsSnapshotAfterTimeout(t *testing.T) {
+	m := mockapi.New(t)
+	r := newProtocolResource(t, m, "netcup_server_snapshot")
+	values := snapshotValues()
+	values["timeouts"] = timeoutsValue("1s")
+	m.HoldTasks()
+	state, errs := r.apply(r.plan(r.null(), values))
+	if errs == "" {
+		t.Fatal("create with a task that does not end in time: got no error, want one")
+	}
+	if r.attributes(state) == nil {
+		t.Fatalf("create with a task that does not end in time (%s): got no state, want the snapshot", errs)
+	}
+	if r.attributes(r.read(state)) == nil {
+		t.Error("refresh after the timeout: the saved state does not match the created snapshot")
+	}
+}
+
+func TestSnapshotCreateKeepsNoStateAfterRejection(t *testing.T) {
+	m := mockapi.New(t)
+	m.AddSnapshot("s")
+	r := newProtocolResource(t, m, "netcup_server_snapshot")
+	state, errs := r.apply(r.plan(r.null(), snapshotValues()))
+	if errs == "" {
+		t.Fatal("create of a snapshot whose name is taken: got no error, want one")
+	}
+	if r.attributes(state) != nil {
+		t.Error("create of a snapshot whose name is taken: got the snapshot of someone else in the state, want none")
+	}
+}
+
 func TestCloudDNSRecordUpdateKeepsRecordAfterFailedRead(t *testing.T) {
 	m := mockapi.New(t)
 	r := newProtocolResource(t, m, "netcup_clouddns_record")

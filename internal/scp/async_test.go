@@ -24,8 +24,8 @@ func TestSnapshotCreateWaitsForTask(t *testing.T) {
 		t.Fatalf("unexpected %s %s", method, path)
 		return 500, ""
 	})
-	if err := c.CreateSnapshot(context.Background(), 5, "snap1", "d", "", false); err != nil {
-		t.Fatalf("CreateSnapshot: %v", err)
+	if started, err := c.CreateSnapshot(context.Background(), 5, "snap1", "d", "", false); err != nil || !started {
+		t.Fatalf("CreateSnapshot: %v %v", started, err)
 	}
 	if polls < 2 {
 		t.Fatalf("expected task to be polled until done, polls=%d", polls)
