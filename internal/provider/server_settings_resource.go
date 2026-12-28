@@ -17,9 +17,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -70,6 +67,8 @@ func (r *serverSettingsResource) Metadata(_ context.Context, req resource.Metada
 }
 
 func (r *serverSettingsResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
+	// The settings have no UseStateForUnknown. An update would otherwise send the
+	// old value of an unset attribute that changed outside of Terraform.
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Settings of an existing netcup server (SCP REST API). Only attributes set in the " +
 			"configuration are managed. netcup cannot create or delete servers, so `destroy` only drops the " +
@@ -89,26 +88,22 @@ func (r *serverSettingsResource) Schema(ctx context.Context, _ resource.SchemaRe
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "Hostname of the server.",
-				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"nickname": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "Nickname shown in the SCP.",
 				Validators:          []validator.String{stringvalidator.LengthAtMost(255)},
-				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"autostart": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "Whether the server starts when its host starts.",
-				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
 			},
 			"uefi": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "Whether the server boots with UEFI.",
-				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
 			},
 			"bootorder": schema.ListAttribute{
 				ElementType:         types.StringType,
@@ -119,53 +114,45 @@ func (r *serverSettingsResource) Schema(ctx context.Context, _ resource.SchemaRe
 					listvalidator.SizeAtLeast(1),
 					listvalidator.ValueStringsAre(stringvalidator.OneOf("HDD", "CDROM", "NETWORK")),
 				},
-				PlanModifiers: []planmodifier.List{listplanmodifier.UseStateForUnknown()},
 			},
 			"os_optimization": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "Operating system the virtual hardware is tuned for: `LINUX`, `WINDOWS`, `BSD`, `LINUX_LEGACY` or `UNKNOWN`.",
 				Validators:          []validator.String{stringvalidator.OneOf("LINUX", "WINDOWS", "BSD", "LINUX_LEGACY", "UNKNOWN")},
-				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"cpu_sockets": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "Number of CPU sockets. Set together with `cpu_cores_per_socket`.",
 				Validators:          []validator.Int64{int64validator.AlsoRequires(path.MatchRoot("cpu_cores_per_socket"))},
-				PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
 			"cpu_cores_per_socket": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "Number of CPU cores per socket. Set together with `cpu_sockets`.",
 				Validators:          []validator.Int64{int64validator.AlsoRequires(path.MatchRoot("cpu_sockets"))},
-				PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 			},
 			"keyboard_layout": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "Keyboard layout of the server console.",
-				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"backup_time": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "Daily backup start as local time with UTC offset, e.g. `01:30:00+02:00`. Negative offsets are not supported.",
-				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"vsock": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "Whether the vsock device, which netcup requires for apps, is attached. netcup changes it only while the server is off, so apply it with `power_state` set to `OFF`.",
-				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
 			},
 			"power_state": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				MarkdownDescription: "`ON`, `OFF` or `SUSPENDED`. Changing it starts, shuts down or suspends the server.",
 				Validators:          []validator.String{stringvalidator.OneOf("ON", "OFF", "SUSPENDED")},
-				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"state_option": schema.StringAttribute{
 				Optional:            true,

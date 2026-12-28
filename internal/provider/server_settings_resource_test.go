@@ -10,8 +10,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
+	"github.com/hornc-greedy/terraform-provider-netcup/internal/mockapi"
 	"github.com/hornc-greedy/terraform-provider-netcup/internal/scp"
 )
 
@@ -84,6 +86,32 @@ func TestServerSettingsPatchOrder(t *testing.T) {
 	got = plan.patches(context.Background(), cur, &diagAppender{diags: &diags})
 	if last := got[len(got)-1]; !reflect.DeepEqual(last, map[string]any{"state": "ON"}) {
 		t.Fatalf("last patch = %v, want start", last)
+	}
+}
+
+func TestServerSettingsUpdateLeavesUnsetAttributes(t *testing.T) {
+	m := mockapi.New(t)
+	r := newProtocolResource(t, m, "netcup_server_settings")
+	config := func(nickname string) map[string]tftypes.Value {
+		return map[string]tftypes.Value{
+			"server_id": tftypes.NewValue(tftypes.Number, mockapi.DefaultServerID),
+			"nickname":  tftypes.NewValue(tftypes.String, nickname),
+		}
+	}
+	plan := r.plan(r.create(config("one")), config("two"))
+	m.ShutOff()
+	state, errs := r.apply(plan)
+	if errs != "" {
+		t.Fatalf("update: %s", errs)
+	}
+
+	want := []string{`{"nickname":"one"}`, `{"nickname":"two"}`}
+	if got := m.PatchBodies(); !reflect.DeepEqual(got, want) {
+		t.Errorf("PATCH bodies = %v, want %v", got, want)
+	}
+	off := tftypes.NewValue(tftypes.String, "OFF")
+	if got := r.attributes(state)["power_state"]; !got.Equal(off) {
+		t.Errorf("power_state = %s, want %s", got, off)
 	}
 }
 
