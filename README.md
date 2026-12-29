@@ -4,6 +4,7 @@
 [![Terraform Registry](https://img.shields.io/badge/Terraform%20Registry-844FBA?logo=terraform&logoColor=white)](https://registry.terraform.io/providers/hornc-greedy/netcup/latest)
 [![Tests](https://github.com/hornc-greedy/terraform-provider-netcup/actions/workflows/test.yml/badge.svg)](https://github.com/hornc-greedy/terraform-provider-netcup/actions/workflows/test.yml)
 [![License: MPL-2.0](https://img.shields.io/github/license/hornc-greedy/terraform-provider-netcup)](LICENSE)
+[![Mentioned in Awesome Terraform](https://awesome.re/mentioned-badge-flat.svg)](https://github.com/shuaibiyy/awesome-tf)
 
 A [Terraform](https://www.terraform.io) provider for [netcup](https://www.netcup.com/),
 built on the [Terraform Plugin Framework](https://developer.hashicorp.com/terraform/plugin/framework).
@@ -44,12 +45,16 @@ It covers all three netcup APIs:
 
 ## Guides
 
+- [Getting started](docs/guides/getting-started.md): manage a server you already
+  have, with its DNS records, reverse DNS and firewall
 - [SCP authentication](docs/guides/scp-authentication.md): get, keep and revoke
   the refresh token for the SCP REST API
 - [Moving a domain to CloudDNS](docs/guides/migrate-to-clouddns.md): move from
   the classic CCP DNS without recreating the records
 - [API coverage](docs/guides/api-coverage.md): every API operation with its
   Terraform object
+- [How the provider is built and tested](https://c-horn.de/posts/a-terraform-provider-for-netcup/):
+  blog post about the three netcup APIs and the tests against a mock
 
 ## Requirements
 
