@@ -1,5 +1,5 @@
 ---
-page_title: "Moving a domain to CloudDNS"
+page_title: "Moving a netcup domain to CloudDNS with Terraform"
 subcategory: ""
 description: |-
   How to move the records of a domain from netcup_dns_record to netcup_clouddns_record.

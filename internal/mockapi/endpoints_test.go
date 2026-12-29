@@ -91,7 +91,7 @@ func coverageObjects(objects string) string {
 func coverageGuide() string {
 	var out strings.Builder
 	out.WriteString(`---
-page_title: "API coverage"
+page_title: "API coverage of the netcup Terraform provider"
 subcategory: ""
 description: |-
   Which netcup API operation each provider object uses.

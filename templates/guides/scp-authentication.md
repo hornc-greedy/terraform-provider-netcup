@@ -1,5 +1,5 @@
 ---
-page_title: "SCP authentication"
+page_title: "SCP authentication for the netcup Terraform provider"
 subcategory: ""
 description: |-
   How to obtain, use and revoke the offline refresh token of the SCP REST API.
