@@ -209,7 +209,7 @@ func (r *serverFirewallResource) Delete(ctx context.Context, req resource.Delete
 	defer cancel()
 	// No user policies, copied policies only with keep_copied_policies, firewall
 	// inactive.
-	if err := r.client.SetServerFirewall(ctx, int(state.ServerID.ValueInt64()), state.Mac.ValueString(), nil, false, state.KeepCopiedPolicies.ValueBool()); err != nil {
+	if err := r.client.SetServerFirewall(ctx, int(state.ServerID.ValueInt64()), state.Mac.ValueString(), nil, false, state.KeepCopiedPolicies.ValueBool()); err != nil && !scp.IsNotFound(err) {
 		resp.Diagnostics.AddError("Error clearing firewall assignment", err.Error())
 	}
 }

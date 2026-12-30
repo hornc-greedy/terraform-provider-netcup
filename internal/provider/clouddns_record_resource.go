@@ -4,6 +4,7 @@ package provider
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -112,11 +113,14 @@ func (m cloudDNSRecordModel) compositeID() types.String {
 }
 
 // find returns the record of the active revision with the name, type and rdata of
-// the model, or nil if there is none.
+// the model, or nil if there is none or the domain does not run on CloudDNS.
 func (r *cloudDNSRecordResource) find(ctx context.Context, m cloudDNSRecordModel) (*clouddns.Record, error) {
 	domainID := m.DomainID.ValueInt64()
 	revision, err := r.client.ActiveRevision(ctx, domainID)
 	if err != nil {
+		if errors.Is(err, clouddns.ErrNoCloudDNS) {
+			return nil, nil
+		}
 		return nil, err
 	}
 	records, err := r.client.Records(ctx, domainID, revision.Identifier)

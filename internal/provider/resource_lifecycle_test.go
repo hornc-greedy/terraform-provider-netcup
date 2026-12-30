@@ -155,6 +155,43 @@ func TestObjectOfLostServer(t *testing.T) {
 	}
 }
 
+func TestServerFirewallDestroyAfterLostInterface(t *testing.T) {
+	m := mockapi.New(t)
+	r := newProtocolResource(t, m, "netcup_server_firewall")
+	state := r.create(map[string]tftypes.Value{
+		"server_id": tftypes.NewValue(tftypes.Number, mockapi.DefaultServerID),
+		"mac":       tftypes.NewValue(tftypes.String, mockapi.DefaultMAC),
+	})
+	path := fmt.Sprintf("/api/v1/servers/%d/interfaces/%s/firewall", mockapi.DefaultServerID, mockapi.DefaultMAC)
+	m.FailNext(http.MethodPut, path, http.StatusNotFound, 1)
+	if errs := r.destroy(state); errs != "" {
+		t.Errorf("destroy after a 404: got %s, want no error", errs)
+	}
+}
+
+func TestCloudDNSRecordAfterDomainLeftCloudDNS(t *testing.T) {
+	m := mockapi.New(t)
+	r := newProtocolResource(t, m, "netcup_clouddns_record")
+	state := r.create(cloudDNSRecordValues("192.0.2.1"))
+	m.LeaveCloudDNS()
+	if errs := r.destroy(state); errs != "" {
+		t.Errorf("destroy: got %s, want no error", errs)
+	}
+	if r.attributes(r.read(state)) != nil {
+		t.Error("refresh: the record is still in the state")
+	}
+}
+
+func TestCloudDNSRecordRefreshAfterMissingDomain(t *testing.T) {
+	m := mockapi.New(t)
+	r := newProtocolResource(t, m, "netcup_clouddns_record")
+	state := r.create(cloudDNSRecordValues("192.0.2.1"))
+	m.FailNext(http.MethodGet, cloudDNSDomainPath+"dns/revision", http.StatusNotFound, 1)
+	if r.attributes(r.read(state)) != nil {
+		t.Error("refresh after a 404: the record is still in the state")
+	}
+}
+
 func TestServerInterfaceDestroyReportsRejectedDelete(t *testing.T) {
 	m := mockapi.New(t)
 	r := newProtocolResource(t, m, "netcup_server_interface")

@@ -384,6 +384,13 @@ func (s *Server) AddRecordWithoutTTL(name, recordType, rdata string) {
 	active.records = append(active.records, dnsRecord{Identifier: s.dns.identifier(), Name: name, Type: recordType, RData: rdata})
 }
 
+// LeaveCloudDNS moves the CloudDNS domain off CloudDNS.
+func (s *Server) LeaveCloudDNS() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.dns.revisions, CloudDNSDomainID)
+}
+
 // SetRecordRData changes a record outside of Terraform.
 func (s *Server) SetRecordRData(name, recordType, rdata string) {
 	s.mu.Lock()

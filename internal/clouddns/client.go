@@ -82,6 +82,10 @@ func IsNotFound(err error) bool {
 	return false
 }
 
+// ErrNoCloudDNS is the error of [Client.ActiveRevision] for a domain that does not
+// run on CloudDNS.
+var ErrNoCloudDNS = errors.New("does not run on CloudDNS")
+
 // pagination is the part of meta that list operations return.
 type pagination struct {
 	Page     int `json:"page"`
@@ -306,8 +310,9 @@ func (c *Client) Revision(ctx context.Context, domainID int64, identifier string
 func (c *Client) ActiveRevision(ctx context.Context, domainID int64) (*Revision, error) {
 	revisions, err := c.Revisions(ctx, domainID)
 	if err != nil {
-		if isNoResult(err) {
-			return nil, fmt.Errorf("domain %d does not run on CloudDNS: %w", domainID, err)
+		// The specification lists a 404, but netcup answers with a 400.
+		if isNoResult(err) || IsNotFound(err) {
+			return nil, fmt.Errorf("domain %d %w: %w", domainID, ErrNoCloudDNS, err)
 		}
 		return nil, err
 	}

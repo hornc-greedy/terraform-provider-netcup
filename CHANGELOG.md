@@ -21,6 +21,8 @@ BUG FIXES:
 * resource/netcup_server_rescue_system: The server stayed off if switching the rescue system on or off ran into the timeout. The provider now starts it again.
 * resource/netcup_clouddns_record: An imported record without a TTL could not be updated or destroyed, because the provider sent the invalid TTL 0.
 * resource/netcup_reverse_dns, resource/netcup_server_iso: Refresh and destroy failed if the IP or the server no longer belongs to the account. The provider now removes the resource from the state.
+* resource/netcup_clouddns_record: Refresh and destroy failed if the domain no longer runs on CloudDNS. The provider now removes the record from the state.
+* resource/netcup_server_firewall: Destroy failed if the server or the interface was already gone.
 
 ## 1.3.1 (December 27, 2026)
 
