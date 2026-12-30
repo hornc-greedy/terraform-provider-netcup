@@ -270,7 +270,8 @@ variables. Each test is skipped unless all of its variables are set.
 | `NETCUP_TEST_CUSTOMER_NUMBER`, `NETCUP_TEST_API_KEY`, `NETCUP_TEST_API_PASSWORD`, `NETCUP_TEST_DOMAIN` | CCP DNS | a record is created, changed and deleted, the zone TTL is set to 3600, then to 86400 and stays there |
 
 v1.2.0 passed these tests against a netcup VPS in an account of its own, also
-with `NETCUP_TEST_SNAPSHOT_EXPORT=1` and a user image. These objects ran against
+with `NETCUP_TEST_SNAPSHOT_EXPORT=1` and a user image. v1.4.0 passed them again,
+without the snapshot export and reverse DNS for IPv6. These objects ran against
 the mock alone:
 
 - the failover route, `netcup_vlan`, `netcup_user_vlan`, `netcup_server_interface`

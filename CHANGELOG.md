@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.4.0 (December 30, 2026)
+
+NOTES:
+
+* provider: The documentation has a [getting started guide](https://registry.terraform.io/providers/hornc-greedy/netcup/latest/docs/guides/getting-started) and groups the objects into categories.
+* provider: Updated `golang.org/x/net` to v0.64.0, which fixes known vulnerabilities in the version of 1.3.1.
+
+ENHANCEMENTS:
+
+* data-source/netcup_server: Added `interfaces` to `server_live_info`, with the driver, MTU, speed, monthly traffic, throttling, addresses and VLAN of each interface.
+
+BUG FIXES:
+
+* resource/netcup_server_settings: An update could write attributes that are not in the configuration, e.g. start a server that was shut down between plan and apply. The plan now shows them as known after apply, and the provider leaves them alone.
+* resource/netcup_server_snapshot: `description = ""` planned a replacement of the snapshot after the next refresh.
+* resource/netcup_clouddns_record, resource/netcup_server_interface, resource/netcup_server_snapshot, resource/netcup_user_image, resource/netcup_user_iso: A created object was missing from the state if reading it back failed, so the next apply failed or created a second one. The provider now saves it first.
+* resource/netcup_clouddns_record, resource/netcup_firewall_policy, resource/netcup_server_interface, resource/netcup_server_snapshot, resource/netcup_ssh_key: Destroy failed if the object was already gone.
+* resource/netcup_server_snapshot: A snapshot was missing from the state if its create ran into the timeout, although netcup may still finish it. The provider now saves it, and Terraform replaces it at the next apply.
+* resource/netcup_server_rescue_system: The server stayed off if switching the rescue system on or off ran into the timeout. The provider now starts it again.
+* resource/netcup_clouddns_record: An imported record without a TTL could not be updated or destroyed, because the provider sent the invalid TTL 0.
+* resource/netcup_reverse_dns, resource/netcup_server_iso: Refresh and destroy failed if the IP or the server no longer belongs to the account. The provider now removes the resource from the state.
+
 ## 1.3.1 (December 27, 2026)
 
 BUG FIXES:
