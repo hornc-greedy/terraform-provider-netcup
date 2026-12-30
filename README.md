@@ -38,7 +38,7 @@ It covers all three netcup APIs:
 - **Uploads:** `netcup_user_image` and `netcup_user_iso` upload files in parts
   and replace them when `source_hash` changes.
 - **Tested:** real Terraform runs against a mock that checks SCP and netcup API
-  requests and responses against netcup's OpenAPI specifications, and v1.2.0
+  requests and responses against netcup's OpenAPI specifications, and v1.4.0
   passed live tests on a netcup VPS. Where netcup behaves differently than
   documented, the provider follows netcup, for example it shuts a server down
   to activate the rescue system.
@@ -69,7 +69,7 @@ terraform {
   required_providers {
     netcup = {
       source  = "hornc-greedy/netcup"
-      version = "~> 1.3"
+      version = "~> 1.4"
     }
   }
 }
