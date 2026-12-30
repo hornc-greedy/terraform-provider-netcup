@@ -204,6 +204,9 @@ and need Terraform 1.14 or newer. OpenTofu does not support actions, see
 
 ## Developing the Provider
 
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to report bugs and open pull
+requests. Report vulnerabilities privately, see [SECURITY.md](SECURITY.md).
+
 Building needs [Go](https://go.dev/doc/install), linting
 [golangci-lint](https://golangci-lint.run/) v2 (CI uses v2.15.0) with the config
 in `.golangci.yml`.

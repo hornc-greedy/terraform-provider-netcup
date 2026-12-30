@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please test with the latest release first. Remove credentials, tokens and other private data from everything you paste.
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `terraform version` or `tofu version` in the directory of the configuration.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Configuration
+      description: The smallest configuration that shows the problem.
+      render: terraform
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the full error message.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1. `terraform apply`
+    validations:
+      required: true
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information
+      description: For example whether the domain uses CCP DNS or CloudDNS, or the type of the server.
+    validations:
+      required: false

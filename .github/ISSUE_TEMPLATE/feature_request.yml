@@ -1,0 +1,25 @@
+name: Feature request
+description: Something is missing or could work better.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: What do you want to manage, and what is in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How could it look? An example configuration helps.
+    validations:
+      required: false
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information
+      description: For example the netcup API operation or its documentation.
+    validations:
+      required: false

@@ -1,0 +1,4 @@
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/hornc-greedy/terraform-provider-netcup/security/advisories/new
+    about: Please report vulnerabilities privately, not as an issue.
